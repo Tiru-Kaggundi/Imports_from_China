@@ -1,0 +1,11 @@
+classification,fy2023_24,fy2022_23,fy2021_22,fy2020_21,pct_of_total_fy2023_24
+Consumer,4422,4885,4170,3879,4.35
+Intermediate,68403,65014,61991,40143,67.26
+Capital,17300,16697,14975,11164,17.01
+Consumer/Intermediate,1275,1520,1383,792,1.25
+Consumer/Capital,1227,1324,2159,2442,1.21
+Capital/Consumer,5184,5414,6597,4479,5.10
+Intermediate/Consumer,2343,2056,1884,1468,2.30
+Intermediate/Capital,1361,1400,1224,652,1.34
+Capital/Intermediate,187,151,181,189,0.18
+Grand Total,101703,98461,94565,65209,100.00
