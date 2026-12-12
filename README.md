@@ -26,6 +26,9 @@ Data and code behind a full refresh of the Indian Westerlies post
 | **Hong Kong (`HONG KONG`)** | $18.27B | $20.37B | $19.73B | $24.32B | $11.72B | $12.45B | +6.2% |
 | **China + Hong Kong** | $116.78B | $122.10B | $133.17B | $155.94B | $74.58B | $92.81B | +24.4% |
 | **China+HK Share of World** | 16.31% | 18.12% | 18.47% | 20.10% | 19.83% | 21.20% | — |
+| **China+HK Exports** | $25.20B | $24.90B | $20.32B | $27.55B | $12.13B | $16.49B | +35.9% |
+| **China+HK Trade Deficit** | -$91.58B | -$97.20B | -$112.86B | -$128.39B | -$62.46B | -$76.32B | +22.2% |
+| **China+HK Share of India's Deficit** | 34.57% | 41.03% | 39.81% | 38.41% | 39.81% | 42.81% | — |
 
 - **Reconciliation vs. 2024 post:** FY2023-24 China-only total ($101.73B) agrees with the 2024 TradeStat figure ($101.70B) within **+0.025%**.
 - **BEC Rev. 5 coverage:** **99.9999%** of China+HK FY2025-26 imports mapped ($0.14M unclassified).
@@ -46,8 +49,10 @@ data/
   processed/
     dgcis_imports_hs6_master.parquet        # Unified (country x HS6) master table, exact USD
     dgcis_imports_hs6_china_hk_summary.csv  # HS6-level China, HK, China+HK, ASEAN-5, East Asia-3 & World (USD M)
-    dgcis_imports_country_totals.csv        # All 236 countries across FY23-FY26, H1 FY26/FY27 & 12 months
+    dgcis_imports_country_totals.csv        # All 236 import partner countries across FY23-FY26, H1 & 12 months
     dgcis_imports_bec5_summary.csv          # Detailed (9-class) & folded (3-class) BEC5 tables
+    dgcis_exports_country_totals.csv        # All 244 export partner countries across FY23-FY26, H1 & 12 months
+    dgcis_trade_balance_summary.csv         # Headline Imports, Exports, Deficit & Shares (China+HK, China, HK, ASEAN-5, World)
     data_audit_report.md                    # Automated cleaning, deduplication & reconciliation audit
   legacy_2024/          # Inputs and outputs of the 2024 post (China-only, FY21-FY24)
 docs/
@@ -56,10 +61,11 @@ docs/
   original_post_figures/  # All 16 charts and tables from the 2024 post, for reference
   policy_measures_template.csv  # Template for the trade-measures tracker
 scripts/
-  01_build_concordance.py  # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
-  02_clean_dgcis.py        # Weaves, deduplicates, validates & merges raw DGCI&S .xls exports
-  legacy/                  # 2024 plotting script (hard-coded values)
-figures/                   # Output charts of the refresh
+  01_build_concordance.py          # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
+  02_clean_dgcis.py                # Weaves, deduplicates, validates & merges raw DGCI&S HS6 imports
+  03_clean_exports_trade_balance.py # Cleans DGCI&S country exports & builds unified trade-balance summary
+  legacy/                          # 2024 plotting script (hard-coded values)
+figures/                           # Output charts of the refresh
 ```
 
 ## Reproducing the data pipeline
@@ -67,6 +73,7 @@ figures/                   # Output charts of the refresh
 ```bash
 python scripts/01_build_concordance.py
 python scripts/02_clean_dgcis.py
+python scripts/03_clean_exports_trade_balance.py
 ```
 
 ## What came over from `Trade_Stuff`
@@ -83,7 +90,7 @@ Only what this analysis needs was copied:
 
 - [x] **Concordance (`HS2022 → BEC5`):** Built and audited ([`data/reference/hs2022_to_bec5.csv`](data/reference/hs2022_to_bec5.csv)).
 - [x] **Stage 1 HS6 imports ingestion:** All 33 DGCI&S `.xls` files (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned, merged, and verified ([`data/processed/data_audit_report.md`](data/processed/data_audit_report.md)).
-- [ ] **Exports to China & Hong Kong:** Annual/H1 totals needed for the trade-balance chart.
+- [x] **Exports & trade balance:** Country-level exports (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned and joined to imports ([`data/processed/dgcis_trade_balance_summary.csv`](data/processed/dgcis_trade_balance_summary.csv)).
 - [ ] **Stage 1 HS6 analysis & charts:** Dependence bubble chart, BEC composition, top items, ASEAN rerouting, value surges, China global partners (CY2024–25).
 - [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors.
 - [ ] **Substack post draft.**
