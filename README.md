@@ -71,6 +71,7 @@ docs/
   original_post_figures/        # All 16 charts and tables from the 2024 post, for reference
   policy_measures_tracker.csv   # 15 verified India/China/Global trade measures (May 2024-Dec 2026) with primary-source URLs
   policy_measures_template.csv  # Template for the trade-measures tracker
+  post_draft_fy26.md            # Stage 1 Substack post draft (Indian Westerlies voice, with Stage 2 HS8 placeholders)
 scripts/
   01_build_concordance.py           # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
   02_clean_dgcis.py                 # Weaves, deduplicates, validates & merges raw DGCI&S HS6 imports
@@ -109,7 +110,7 @@ Only what this analysis needs was copied:
 - [x] **Stage 1 HS6 imports ingestion:** All 33 DGCI&S `.xls` files (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned, merged, and verified ([`data/processed/data_audit_report.md`](data/processed/data_audit_report.md)).
 - [x] **Exports & trade balance:** Country-level exports (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned and joined to imports ([`data/processed/dgcis_trade_balance_summary.csv`](data/processed/dgcis_trade_balance_summary.csv)).
 - [x] **Stage 1 HS6 analysis, policy tracker & charts:** Analytical tables ([`data/processed/analysis/tables_for_post.md`](data/processed/analysis/tables_for_post.md)), 15-measure primary-source policy tracker ([`docs/policy_measures_tracker.csv`](docs/policy_measures_tracker.csv)), China GACC CY2025 partner dataset ([`data/reference/china_major_partners_cy2025.csv`](data/reference/china_major_partners_cy2025.csv)), and 9 publication-grade 300-dpi charts ([`figures/`](figures/)).
-- [ ] **Substack post draft (Stage 1).**
+- [x] **Substack post draft (Stage 1):** Complete HS6 draft in *Indian Westerlies* voice ([`docs/post_draft_fy26.md`](docs/post_draft_fy26.md)) with embedded charts, verified tables, and Stage 2 HS8 placeholders.
 - [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors, then finalize post.
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan.
