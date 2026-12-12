@@ -46,6 +46,7 @@ data/
     hs2012_to_bec5.csv  # Legacy HS2012 -> BEC5 concordance
     hs2017_to_bec5.csv  # Legacy HS2017 -> BEC5 concordance (carries dual-use BEC5Code2 hybrids)
     hs2022_to_bec5.csv  # Built HS2022 -> BEC5 concordance (5,762 HS6 codes + audit columns)
+    china_major_partners_cy2025.csv # Official China GACC CY2025 partner trade & surpluses (vs CY2022)
   processed/
     dgcis_imports_hs6_master.parquet        # Unified (country x HS6) master table, exact USD
     dgcis_imports_hs6_china_hk_summary.csv  # HS6-level China, HK, China+HK, ASEAN-5, East Asia-3 & World (USD M)
@@ -54,18 +55,31 @@ data/
     dgcis_exports_country_totals.csv        # All 244 export partner countries across FY23-FY26, H1 & 12 months
     dgcis_trade_balance_summary.csv         # Headline Imports, Exports, Deficit & Shares (China+HK, China, HK, ASEAN-5, World)
     data_audit_report.md                    # Automated cleaning, deduplication & reconciliation audit
+    analysis/
+      dependence_summary.csv                # Concentration tiers (>=50%, >=80%, >=90%) FY23-H1 FY27
+      high_dependence_gt80_fy26.csv         # All 722 HS6 lines with >=80% China+HK share in FY25-26
+      top_items_by_bec_class.csv            # Top items in INT / CAP / CONS (FY24 vs FY26 rank)
+      surges_fy26_and_h1_fy27.csv           # Biggest dollar surges in FY26 and H1 FY27
+      sector_spotlights_hs6.csv             # Sector scorecard across FY24, FY26, H1 FY26, H1 FY27
+      asean_rerouting_check.csv             # China+HK share drops vs ASEAN-5 share gains (FY24 -> FY26 / H1 FY27)
+      policy_before_after_hs6.csv           # Empirical HS6 join against the 15 trade-policy measures
+      tables_for_post.md                    # Publication-formatted Markdown tables (incl. full 9-class BEC5)
   legacy_2024/          # Inputs and outputs of the 2024 post (China-only, FY21-FY24)
 docs/
-  PLAN.md               # Analysis plan for the refresh
-  data_request.md       # Data specification
-  original_post_figures/  # All 16 charts and tables from the 2024 post, for reference
+  PLAN.md                       # Analysis plan for the refresh
+  data_request.md               # Data specification
+  original_post_figures/        # All 16 charts and tables from the 2024 post, for reference
+  policy_measures_tracker.csv   # 15 verified India/China/Global trade measures (May 2024-Dec 2026) with primary-source URLs
   policy_measures_template.csv  # Template for the trade-measures tracker
 scripts/
-  01_build_concordance.py          # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
-  02_clean_dgcis.py                # Weaves, deduplicates, validates & merges raw DGCI&S HS6 imports
+  01_build_concordance.py           # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
+  02_clean_dgcis.py                 # Weaves, deduplicates, validates & merges raw DGCI&S HS6 imports
   03_clean_exports_trade_balance.py # Cleans DGCI&S country exports & builds unified trade-balance summary
-  legacy/                          # 2024 plotting script (hard-coded values)
-figures/                           # Output charts of the refresh
+  04_stage1_analysis.py             # Generates all Stage 1 HS6 analytical tables in data/processed/analysis/
+  05_build_tables_and_policy_join.py# Joins policy tracker to HS6 data & formats Substack Markdown tables
+  06_figures.py                     # Generates 9 publication-grade 300-dpi charts in figures/
+  legacy/                           # 2024 plotting script (hard-coded values)
+figures/                            # 9 publication-grade 300-dpi charts (01_*.png through 09_*.png)
 ```
 
 ## Reproducing the data pipeline
@@ -74,6 +88,9 @@ figures/                           # Output charts of the refresh
 python scripts/01_build_concordance.py
 python scripts/02_clean_dgcis.py
 python scripts/03_clean_exports_trade_balance.py
+python scripts/04_stage1_analysis.py
+python scripts/05_build_tables_and_policy_join.py
+python scripts/06_figures.py
 ```
 
 ## What came over from `Trade_Stuff`
@@ -91,8 +108,8 @@ Only what this analysis needs was copied:
 - [x] **Concordance (`HS2022 → BEC5`):** Built and audited ([`data/reference/hs2022_to_bec5.csv`](data/reference/hs2022_to_bec5.csv)).
 - [x] **Stage 1 HS6 imports ingestion:** All 33 DGCI&S `.xls` files (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned, merged, and verified ([`data/processed/data_audit_report.md`](data/processed/data_audit_report.md)).
 - [x] **Exports & trade balance:** Country-level exports (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned and joined to imports ([`data/processed/dgcis_trade_balance_summary.csv`](data/processed/dgcis_trade_balance_summary.csv)).
-- [ ] **Stage 1 HS6 analysis & charts:** Dependence bubble chart, BEC composition, top items, ASEAN rerouting, value surges, China global partners (CY2024–25).
-- [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors.
-- [ ] **Substack post draft.**
+- [x] **Stage 1 HS6 analysis, policy tracker & charts:** Analytical tables ([`data/processed/analysis/tables_for_post.md`](data/processed/analysis/tables_for_post.md)), 15-measure primary-source policy tracker ([`docs/policy_measures_tracker.csv`](docs/policy_measures_tracker.csv)), China GACC CY2025 partner dataset ([`data/reference/china_major_partners_cy2025.csv`](data/reference/china_major_partners_cy2025.csv)), and 9 publication-grade 300-dpi charts ([`figures/`](figures/)).
+- [ ] **Substack post draft (Stage 1).**
+- [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors, then finalize post.
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan.
