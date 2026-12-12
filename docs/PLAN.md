@@ -20,17 +20,15 @@ All 16 charts and tables are saved in `docs/original_post_figures/`.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Partner | China + Hong Kong, everywhere | Author's choice. India records imports by country of origin, so Hong Kong adds little, but it closes the gap for traders invoicing through HK. Show HK's share once in a footnote. |
+| Partner | China + Hong Kong, everywhere (stored separately in master table) | Author's choice. DGCI&S reports imports by **Country of Consignment**, so Hong Kong is substantial ($24.3B in FY25-26), split ~50% electronics/machinery (Ch 84–85: $12.1B) and ~41% precious metals & diamonds (Ch 71: $10.0B). Keep China and HK separate in the clean table so we report China+HK as headline while explicitly distinguishing HK bullion/diamonds from Greater China electronics. |
 | Headline year | FY2025-26 (April–March) | Complete year that can be compared with the FY24 post |
 | Series | FY2022-23 to FY2025-26 | Four years, as in the 2024 post. FY21 and FY22 come from the legacy file, China-only, and are flagged. |
-| Momentum | April–September 2026 vs April–September 2025 | Uses the latest data without mixing fiscal years |
-| Granularity | HS8 for analysis, HS6 for BEC mapping | HS8 is the level where trade measures bite (e.g. a specific steel grade) |
-| Shares | China+HK ÷ world, per product | Needs the all-country totals |
-| Prices | Unit value = value_usd / quantity, by HS8 | Dumping and over-supply signal |
+| Momentum | April–September 2026 vs April–September 2025 (monthly breakdown available) | Uses the latest data without mixing fiscal years |
+| Granularity | **Two-stage:** Stage 1 = full HS6 × all countries (for composition, shares, dependence, ASEAN rerouting, and value surges); Stage 2 = targeted HS8 (with quantity & unit) for shortlisted spotlight sectors and trade-remedy lines | Lets HS6 identify the exact sectors/codes that matter before pulling HS8 unit values and policy-line series |
+| Shares | China+HK ÷ world, per product | Computed across all 236 countries from DGCI&S |
+| Prices | Unit value = value_usd / quantity, by HS8 (Stage 2) | Dumping and over-supply signal for spotlight sectors |
 
-Caveat: the 2024 numbers came from TradeStat and the refresh uses DGCI&S. Before
-comparing, reconcile FY24 China-only totals between the two sources. They should
-agree within about 1%.
+Reconciliation (verified): FY2023-24 China-only total in DGCI&S ($101.73B) matches the 2024 post's TradeStat total ($101.70B) within **+0.025%** (well inside the 1% tolerance).
 
 ## 2. Concordance work
 

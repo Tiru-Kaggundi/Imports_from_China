@@ -1,0 +1,10 @@
+# Raw DGCI&S Excel dumps (large binary .xls exports kept locally, not tracked in git)
+data/raw/dgcis/*
+!data/raw/dgcis/.gitkeep
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.ipynb_checkpoints/

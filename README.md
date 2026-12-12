@@ -2,53 +2,90 @@
 
 Data and code behind a full refresh of the Indian Westerlies post
 [*China's share in India's Imports: An analysis with focus on Intermediates and Capital Goods*](https://indianwesterlies.substack.com/p/chinas-share-in-indias-importshtml)
-(May 2024, FY2023-24 data). The new post will be rebuilt around FY2025-26 data and
-April–September 2026, and will link back to the 2024 post.
+(May 2024, FY2023-24 data). The new post is rebuilt around **FY2025-26** data and
+**April–September 2026** (H1 FY27) momentum, and links back to the 2024 post.
 
 ## Key conventions
 
 | Item | Choice |
 |---|---|
-| Partner | **China + Hong Kong reported together everywhere** ("China+HK"). The 2024 post used China alone. |
-| Headline period | FY2025-26 (April 2025–March 2026), series from FY2022-23 |
-| Latest momentum | April–September 2026 vs April–September 2025 |
-| Source | DGCI&S, India's imports by HS8 × country (USD, INR, quantity) |
-| Classification | HS6 → UN BEC Rev. 5 end use: INT / CAP / CONS, plus the hybrid classes (CONS/INT, CAP/CONS, etc.) as in the 2024 post |
-| China+HK share | China+HK imports of the product ÷ India's imports of the product from all countries |
-| Units | USD million unless stated |
+| Partner | **China + Hong Kong reported together everywhere** ("China+HK"), stored separately in the master dataset so China-only, Hong Kong-only, and China+HK ex-Chapter 71 (precious metals/diamonds) are always transparent. |
+| Headline period | FY2025-26 (April 2025–March 2026), annual series from FY2022-23 |
+| Latest momentum | April–September 2026 (H1 FY27) vs April–September 2025 (H1 FY26), with monthly detail |
+| Source | DGCI&S, India's merchandise imports (including re-imports) by **Country of Consignment** × HS6 (Stage 1) and targeted HS8 with quantity/unit (Stage 2) |
+| Classification | HS2022 → UN BEC Rev. 5 end use (`INT` / `CAP` / `CONS` + 6 dual-use hybrid classes, plus folded 3-way split where first-listed use wins; `851713` smartphones = `CONS` as in 2024) |
+| China+HK share | China+HK imports of the product ÷ India's imports of the product from all 236 countries |
+| Units | Exact USD in master parquet; USD million in processed summary CSVs unless stated |
+
+## Headline data snapshot (verified DGCI&S HS6)
+
+| Partner | FY2022-23 | FY2023-24 | FY2024-25 | FY2025-26 | H1 FY26 (Apr–Sep 25) | H1 FY27 (Apr–Sep 26) | H1 YoY |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **World (All 236 countries)** | $715.97B | $673.99B | $721.20B | $775.71B | $376.17B | $437.82B | +16.4% |
+| **China (`CHINA P RP`)** | $98.51B | $101.73B | $113.45B | $131.62B | $62.86B | $80.36B | +27.8% |
+| **Hong Kong (`HONG KONG`)** | $18.27B | $20.37B | $19.73B | $24.32B | $11.72B | $12.45B | +6.2% |
+| **China + Hong Kong** | $116.78B | $122.10B | $133.17B | $155.94B | $74.58B | $92.81B | +24.4% |
+| **China+HK Share of World** | 16.31% | 18.12% | 18.47% | 20.10% | 19.83% | 21.20% | — |
+
+- **Reconciliation vs. 2024 post:** FY2023-24 China-only total ($101.73B) agrees with the 2024 TradeStat figure ($101.70B) within **+0.025%**.
+- **BEC Rev. 5 coverage:** **99.9999%** of China+HK FY2025-26 imports mapped ($0.14M unclassified).
+- **Folded 3-way split (China+HK):** FY2025-26 = **74.3% INT / 20.1% CAP / 5.5% CONS**; H1 FY27 = **76.6% INT / 18.7% CAP / 4.8% CONS**.
+
+See [`data/processed/data_audit_report.md`](data/processed/data_audit_report.md) for the complete cleaning and reconciliation log.
 
 ## Repository layout
 
 ```
 data/
-  raw/dgcis/            # DGCI&S HS8 x country extracts (to be added)
-  reference/            # concordances: HS2012/HS2017 -> BEC5 (HS2022 -> BEC5 to be added)
-  legacy_2024/          # inputs and outputs of the 2024 post (China-only, FY21-FY24)
+  raw/dgcis/            # Raw DGCI&S .xls exports (gitignored; kept locally to reproduce)
+  reference/
+    unsd/               # Official UNSD HS2022->BEC5, HS2022->HS2017 tables & H6.json descriptions
+    hs2012_to_bec5.csv  # Legacy HS2012 -> BEC5 concordance
+    hs2017_to_bec5.csv  # Legacy HS2017 -> BEC5 concordance (carries dual-use BEC5Code2 hybrids)
+    hs2022_to_bec5.csv  # Built HS2022 -> BEC5 concordance (5,762 HS6 codes + audit columns)
+  processed/
+    dgcis_imports_hs6_master.parquet        # Unified (country x HS6) master table, exact USD
+    dgcis_imports_hs6_china_hk_summary.csv  # HS6-level China, HK, China+HK, ASEAN-5, East Asia-3 & World (USD M)
+    dgcis_imports_country_totals.csv        # All 236 countries across FY23-FY26, H1 FY26/FY27 & 12 months
+    dgcis_imports_bec5_summary.csv          # Detailed (9-class) & folded (3-class) BEC5 tables
+    data_audit_report.md                    # Automated cleaning, deduplication & reconciliation audit
+  legacy_2024/          # Inputs and outputs of the 2024 post (China-only, FY21-FY24)
 docs/
-  PLAN.md               # analysis plan for the refresh
-  data_request.md       # what data is needed and in what format
-  original_post_figures/  # all charts and tables from the 2024 post, for reference
-  policy_measures_template.csv  # template for the trade-measures tracker
+  PLAN.md               # Analysis plan for the refresh
+  data_request.md       # Data specification
+  original_post_figures/  # All 16 charts and tables from the 2024 post, for reference
+  policy_measures_template.csv  # Template for the trade-measures tracker
 scripts/
-  legacy/               # 2024 plotting script (hard-coded values)
-figures/                # outputs of the refresh
+  01_build_concordance.py  # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
+  02_clean_dgcis.py        # Weaves, deduplicates, validates & merges raw DGCI&S .xls exports
+  legacy/                  # 2024 plotting script (hard-coded values)
+figures/                   # Output charts of the refresh
+```
+
+## Reproducing the data pipeline
+
+```bash
+python scripts/01_build_concordance.py
+python scripts/02_clean_dgcis.py
 ```
 
 ## What came over from `Trade_Stuff`
 
 Only what this analysis needs was copied:
 
-- `data/legacy_2024/china_import_analysis_fy2021_2024.xlsx`: the 2024 working
-  workbook. It holds TradeStat China-only HS6 imports for FY2020-21 to FY2023-24,
-  the UNCTAD stage-of-processing concordance and the HS→BEC5 sheets.
-- `data/reference/hs2012_to_bec5.csv` and `hs2017_to_bec5.csv`: the BEC5 sheets
-  extracted to CSV.
-- `data/legacy_2024/china_imports_hs6_bec5_fy2021_2024.csv`: the workbook's
-  `final_sheet` (HS6 imports with BEC5 tags), kept as the 2024 baseline.
-- `data/legacy_2024/bec_summary_fy2021_2024_china_only.csv`: the BEC summary table
-  from the 2024 post, transcribed from the published image.
+- `data/legacy_2024/china_import_analysis_fy2021_2024.xlsx`: the 2024 working workbook.
+- `data/reference/hs2012_to_bec5.csv` and `hs2017_to_bec5.csv`: the BEC5 sheets extracted to CSV.
+- `data/legacy_2024/china_imports_hs6_bec5_fy2021_2024.csv`: the workbook's `final_sheet` (HS6 imports with BEC5 tags), kept as the 2024 baseline.
+- `data/legacy_2024/bec_summary_fy2021_2024_china_only.csv`: the BEC summary table from the 2024 post, transcribed from the published image.
 - `scripts/legacy/china_import_stack_plot.py`: the 2024 stacked-bar script.
 
 ## Status
 
-Planning. See [`docs/PLAN.md`](docs/PLAN.md).
+- [x] **Concordance (`HS2022 → BEC5`):** Built and audited ([`data/reference/hs2022_to_bec5.csv`](data/reference/hs2022_to_bec5.csv)).
+- [x] **Stage 1 HS6 imports ingestion:** All 33 DGCI&S `.xls` files (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned, merged, and verified ([`data/processed/data_audit_report.md`](data/processed/data_audit_report.md)).
+- [ ] **Exports to China & Hong Kong:** Annual/H1 totals needed for the trade-balance chart.
+- [ ] **Stage 1 HS6 analysis & charts:** Dependence bubble chart, BEC composition, top items, ASEAN rerouting, value surges, China global partners (CY2024–25).
+- [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors.
+- [ ] **Substack post draft.**
+
+See [`docs/PLAN.md`](docs/PLAN.md) for the full plan.
