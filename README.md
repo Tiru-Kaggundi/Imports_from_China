@@ -54,7 +54,10 @@ data/
     dgcis_imports_bec5_summary.csv          # Detailed (9-class) & folded (3-class) BEC5 tables
     dgcis_exports_country_totals.csv        # All 244 export partner countries across FY23-FY26, H1 & 12 months
     dgcis_trade_balance_summary.csv         # Headline Imports, Exports, Deficit & Shares (China+HK, China, HK, ASEAN-5, World)
-    data_audit_report.md                    # Automated cleaning, deduplication & reconciliation audit
+    data_audit_report.md                    # Automated Stage 1 HS6 cleaning, deduplication & reconciliation audit
+    dgcis_imports_hs8_selected_master.parquet # Stage 2 HS8 master (12 Asian/US partners x 10,757 HS8, exact USD + Qty + Unit)
+    hs8_stage2_slice.csv                    # Sliced 7 spotlight/policy buckets (121 HS8 codes x 11 complete partners, uniform units)
+    hs8_audit_report.md                     # Automated Stage 2 HS8 audit & $0.00 reconciliation vs Stage 1 HS6
     analysis/
       dependence_summary.csv                # Concentration tiers (>=50%, >=80%, >=90%) FY23-H1 FY27
       high_dependence_gt80_fy26.csv         # All 722 HS6 lines with >=80% China+HK share in FY25-26
@@ -63,7 +66,14 @@ data/
       sector_spotlights_hs6.csv             # Sector scorecard across FY24, FY26, H1 FY26, H1 FY27
       asean_rerouting_check.csv             # China+HK share drops vs ASEAN-5 share gains (FY24 -> FY26 / H1 FY27)
       policy_before_after_hs6.csv           # Empirical HS6 join against the 15 trade-policy measures
-      tables_for_post.md                    # Publication-formatted Markdown tables (incl. full 9-class BEC5)
+      tables_for_post.md                    # Publication-formatted Stage 1 Markdown tables (incl. full 9-class BEC5)
+      hs8_penicillin_mip_monthly.csv        # Stage 2: Penicillin-G, Amox & 6-APA monthly $/kg vs DGFT MIP floors
+      hs8_steel_safeguard_prices.csv        # Stage 2: Flat steel HS8 $/MT vs CBIC safeguard CIF floors
+      hs8_petrochem_post_qco_benchmarks.csv # Stage 2: Post-QCO Styrene, PTA & PP China $/MT vs Korea/ASEAN
+      hs8_solar_rerouting_prices.csv        # Stage 2: Solar cells/glass/frames/EVA China vs ASEAN-5/Laos prices
+      hs8_electronics_and_liion_decomposition.csv # Stage 2: Volume vs unit-price decomposition across 20 key HS8 lines
+      hs8_dumping_scanner_all.csv           # Stage 2: Economy-wide HS8 dumping screen (volume up, price down)
+      stage2_tables_for_post.md             # Publication-formatted Stage 2 HS8 tables
   legacy_2024/          # Inputs and outputs of the 2024 post (China-only, FY21-FY24)
 docs/
   PLAN.md                       # Analysis plan for the refresh
@@ -71,16 +81,19 @@ docs/
   original_post_figures/        # All 16 charts and tables from the 2024 post, for reference
   policy_measures_tracker.csv   # 15 verified India/China/Global trade measures (May 2024-Dec 2026) with primary-source URLs
   policy_measures_template.csv  # Template for the trade-measures tracker
-  post_draft_fy26.md            # Stage 1 Substack post draft (Indian Westerlies voice, with Stage 2 HS8 placeholders)
+  post_draft_fy26.md            # Complete Substack post draft (Stage 1 HS6 + Stage 2 HS8, Indian Westerlies voice)
 scripts/
   01_build_concordance.py           # Builds data/reference/hs2022_to_bec5.csv from official UNSD tables
   02_clean_dgcis.py                 # Weaves, deduplicates, validates & merges raw DGCI&S HS6 imports
   03_clean_exports_trade_balance.py # Cleans DGCI&S country exports & builds unified trade-balance summary
   04_stage1_analysis.py             # Generates all Stage 1 HS6 analytical tables in data/processed/analysis/
   05_build_tables_and_policy_join.py# Joins policy tracker to HS6 data & formats Substack Markdown tables
-  06_figures.py                     # Generates 9 publication-grade 300-dpi charts in figures/
+  06_figures.py                     # Generates 9 publication-grade 300-dpi Stage 1 charts (01-09)
+  07_clean_hs8_stage2.py            # Cleans, validates, reconciles & slices Stage 2 HS8 Value+Qty+Unit files
+  08_stage2_hs8_analysis.py         # Runs HS8 unit-value, trade-remedy & economy-wide dumping analysis
+  09_stage2_figures.py              # Generates 3 publication-grade 300-dpi Stage 2 HS8 charts (10-12)
   legacy/                           # 2024 plotting script (hard-coded values)
-figures/                            # 9 publication-grade 300-dpi charts (01_*.png through 09_*.png)
+figures/                            # 12 publication-grade 300-dpi charts (01_*.png through 12_*.png)
 ```
 
 ## Reproducing the data pipeline
@@ -92,6 +105,9 @@ python scripts/03_clean_exports_trade_balance.py
 python scripts/04_stage1_analysis.py
 python scripts/05_build_tables_and_policy_join.py
 python scripts/06_figures.py
+python scripts/07_clean_hs8_stage2.py
+python scripts/08_stage2_hs8_analysis.py
+python scripts/09_stage2_figures.py
 ```
 
 ## What came over from `Trade_Stuff`
@@ -109,8 +125,8 @@ Only what this analysis needs was copied:
 - [x] **Concordance (`HS2022 → BEC5`):** Built and audited ([`data/reference/hs2022_to_bec5.csv`](data/reference/hs2022_to_bec5.csv)).
 - [x] **Stage 1 HS6 imports ingestion:** All 33 DGCI&S `.xls` files (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned, merged, and verified ([`data/processed/data_audit_report.md`](data/processed/data_audit_report.md)).
 - [x] **Exports & trade balance:** Country-level exports (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned and joined to imports ([`data/processed/dgcis_trade_balance_summary.csv`](data/processed/dgcis_trade_balance_summary.csv)).
-- [x] **Stage 1 HS6 analysis, policy tracker & charts:** Analytical tables ([`data/processed/analysis/tables_for_post.md`](data/processed/analysis/tables_for_post.md)), 15-measure primary-source policy tracker ([`docs/policy_measures_tracker.csv`](docs/policy_measures_tracker.csv)), China GACC CY2025 partner dataset ([`data/reference/china_major_partners_cy2025.csv`](data/reference/china_major_partners_cy2025.csv)), and 9 publication-grade 300-dpi charts ([`figures/`](figures/)).
-- [x] **Substack post draft (Stage 1):** Complete HS6 draft in *Indian Westerlies* voice ([`docs/post_draft_fy26.md`](docs/post_draft_fy26.md)) with embedded charts, verified tables, and Stage 2 HS8 placeholders.
-- [ ] **Stage 2 targeted HS8 pull:** Unit-value price signals & before/after trade-remedy evaluation for shortlisted sectors, then finalize post.
+- [x] **Stage 1 HS6 analysis, policy tracker & charts:** Analytical tables ([`data/processed/analysis/tables_for_post.md`](data/processed/analysis/tables_for_post.md)), 15-measure primary-source policy tracker ([`docs/policy_measures_tracker.csv`](docs/policy_measures_tracker.csv)), China GACC CY2025 partner dataset ([`data/reference/china_major_partners_cy2025.csv`](data/reference/china_major_partners_cy2025.csv)), and 9 publication-grade 300-dpi charts (`01`–`09`).
+- [x] **Stage 2 HS8 unit-value & trade-remedy verification:** All 15 DGCI&S HS8 `.xls` files (10,757 HS8 codes × 11 complete Asian partners, reconciling to `$0.00` against HS6) cleaned, sliced, audited ([`data/processed/hs8_audit_report.md`](data/processed/hs8_audit_report.md)), and visualised in 3 additional 300-dpi charts (`10`–`12`).
+- [x] **Complete Substack post draft:** Full Stage 1 + Stage 2 draft in *Indian Westerlies* voice ([`docs/post_draft_fy26.md`](docs/post_draft_fy26.md)) with all 12 embedded charts and verified tables.
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan.

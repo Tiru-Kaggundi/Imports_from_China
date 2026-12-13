@@ -1,0 +1,36 @@
+hs8,product,price_unit,country_std,partner_group,fy24_m,fy26_m,h1_26_m,h1_27_m,fy24_uv,h1_26_uv,h1_27_uv
+39201099,EVA/PE Solar Encapsulant Film,USD/MT,Thailand,ASEAN-5,14.91,189.57,63.11,93.53,3119.326,2022.471,2143.178
+39201099,EVA/PE Solar Encapsulant Film,USD/MT,China,China,162.2,124.29,63.77,67.17,2921.719,2014.785,2153.608
+39201099,EVA/PE Solar Encapsulant Film,USD/MT,Vietnam,ASEAN-5,9.1,171.86,85.15,57.06,2462.707,1915.309,2056.579
+39201099,EVA/PE Solar Encapsulant Film,USD/MT,Indonesia,ASEAN-5,0.0,0.69,0.15,2.72,1385.734,6969.42,2549.846
+39201099,EVA/PE Solar Encapsulant Film,USD/MT,South Korea,East Asia-3,3.82,18.57,16.49,0.44,2752.086,1744.551,1300.364
+70071900,Tempered Solar Glass,USD/SQM,China,China,300.73,983.63,427.21,369.02,3.03,2.448,2.416
+70071900,Tempered Solar Glass,USD/SQM,Malaysia,ASEAN-5,2.7,332.89,152.76,246.37,11.633,2.439,2.505
+70071900,Tempered Solar Glass,USD/SQM,Vietnam,ASEAN-5,32.28,133.02,35.62,76.08,3.525,2.838,2.767
+70071900,Tempered Solar Glass,USD/SQM,Indonesia,ASEAN-5,0.0,0.0,0.0,62.32,,,2.346
+70071900,Tempered Solar Glass,USD/SQM,Thailand,ASEAN-5,0.32,15.21,6.7,14.38,10.068,6.133,4.298
+70071900,Tempered Solar Glass,USD/SQM,Hong Kong,Hong Kong,3.15,8.93,5.33,4.28,12.811,3.183,2.786
+76109030,Solar Alu Frames (profiles),USD/MT,China,China,100.64,408.46,200.09,164.11,3161.412,3236.288,3720.608
+76109030,Solar Alu Frames (profiles),USD/MT,Malaysia,ASEAN-5,0.01,83.67,24.31,70.02,16831.513,3661.335,4307.368
+76109030,Solar Alu Frames (profiles),USD/MT,Vietnam,ASEAN-5,0.0,76.42,27.08,35.41,15750.0,3684.902,4416.184
+76109030,Solar Alu Frames (profiles),USD/MT,Indonesia,ASEAN-5,0.0,1.0,0.0,2.5,,,4501.078
+76169990,Solar Alu Frames (other articles),USD/MT,China,China,256.59,339.17,174.83,137.89,4445.077,4475.265,5059.102
+76169990,Solar Alu Frames (other articles),USD/MT,Malaysia,ASEAN-5,3.33,70.57,17.19,66.92,11533.829,4407.415,4668.908
+76169990,Solar Alu Frames (other articles),USD/MT,Vietnam,ASEAN-5,2.9,196.76,67.95,63.08,11087.472,4602.632,4713.642
+76169990,Solar Alu Frames (other articles),USD/MT,Thailand,ASEAN-5,21.91,44.53,12.93,41.9,3517.661,3647.68,4712.206
+76169990,Solar Alu Frames (other articles),USD/MT,Taiwan,East Asia-3,12.91,38.21,12.25,31.94,11737.33,13795.158,11490.369
+76169990,Solar Alu Frames (other articles),USD/MT,South Korea,East Asia-3,11.85,13.17,6.46,7.3,8309.182,9399.205,9233.251
+76169990,Solar Alu Frames (other articles),USD/MT,Japan,East Asia-3,10.9,6.41,3.83,3.22,17553.419,23645.394,23638.744
+76169990,Solar Alu Frames (other articles),USD/MT,Hong Kong,Hong Kong,4.52,3.77,1.3,3.04,13760.59,26684.111,14941.104
+76169990,Solar Alu Frames (other articles),USD/MT,Singapore,ASEAN-5,3.52,6.51,2.28,2.19,49117.077,44629.406,15215.19
+85414200,Solar PV Cells (unassembled),USD/cell,Indonesia,ASEAN-5,1.38,460.07,97.41,726.04,0.6,0.871,0.505
+85414200,Solar PV Cells (unassembled),USD/cell,China,China,1035.98,1862.8,962.53,318.44,0.548,0.304,0.518
+85414200,Solar PV Cells (unassembled),USD/cell,Thailand,ASEAN-5,248.75,262.15,28.52,261.57,1.034,0.364,0.499
+85414200,Solar PV Cells (unassembled),USD/cell,Laos,Laos,2.19,63.68,0.69,173.02,0.246,0.468,0.551
+85414200,Solar PV Cells (unassembled),USD/cell,Vietnam,ASEAN-5,89.73,91.36,45.9,67.1,0.909,0.35,0.448
+85414200,Solar PV Cells (unassembled),USD/cell,Singapore,ASEAN-5,1.09,66.45,36.49,12.89,0.385,0.979,0.493
+85414200,Solar PV Cells (unassembled),USD/cell,Hong Kong,Hong Kong,9.66,35.71,18.64,3.86,1.057,0.336,0.325
+85414300,Solar PV Modules (assembled),USD/module,China,China,2850.74,509.98,236.84,77.49,79.23,14.724,64.905
+85414300,Solar PV Modules (assembled),USD/module,Vietnam,ASEAN-5,935.05,296.41,85.7,42.74,128.105,67.046,81.57
+85414300,Solar PV Modules (assembled),USD/module,Malaysia,ASEAN-5,237.99,112.41,27.53,12.59,106.798,77.649,4.32
+85414300,Solar PV Modules (assembled),USD/module,Hong Kong,Hong Kong,210.28,19.2,17.67,0.05,107.0,132.009,71.829
