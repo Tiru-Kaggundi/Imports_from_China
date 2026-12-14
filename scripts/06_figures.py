@@ -201,58 +201,59 @@ def fig02_bec_stacked_bar(bec: pd.DataFrame) -> None:
 
 def fig03_dependence_bubble(hs: pd.DataFrame) -> None:
     df = hs[hs["cnhk_fy26_m"] >= 30.0].copy()
-    fig, ax = plt.subplots(figsize=(12.6, 7.6))
+    fig, ax = plt.subplots(figsize=(10.4, 6.7))
 
     ax.axvspan(80, 103, color="#FEE2E2", alpha=0.45, zorder=0)
     ax.axvspan(50, 80, color="#FEF3C7", alpha=0.25, zorder=0)
-    ax.axvline(80, color=CORAL, linestyle="--", linewidth=1.3, zorder=1)
-    ax.axvline(50, color=AMBER, linestyle="--", linewidth=1.1, zorder=1)
+    ax.axvline(80, color=CORAL, linestyle="--", linewidth=1.6, zorder=1)
+    ax.axvline(50, color=AMBER, linestyle="--", linewidth=1.3, zorder=1)
 
     for cls, label in [("INT", "Intermediate (folded)"), ("CAP", "Capital (folded)"), ("CONS", "Consumer (folded)")]:
         sub = df[df["bec5_end_use_folded"] == cls]
-        sizes = np.clip(sub["cnhk_fy26_m"] * 0.13, 14, 1300)
+        sizes = np.clip(sub["cnhk_fy26_m"] * 0.115, 16, 1150)
         ax.scatter(
             sub["cnhk_share_fy26_pct"],
             sub["cnhk_fy26_m"],
             s=sizes,
             color=BEC_COLORS[cls],
-            alpha=0.72,
+            alpha=0.75,
             edgecolors="white",
-            linewidths=0.6,
+            linewidths=0.75,
             label=label,
             zorder=3,
         )
 
     ax.set_yscale("log")
     ax.set_xlim(-2, 103)
-    ax.set_ylim(25, 42000)
+    ax.set_ylim(25, 48000)
     ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"${int(v):,}M" if v < 1000 else f"${v/1000:.0f}B"))
     ax.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax.set_xlabel("China + Hong Kong Share of India's World Imports (FY2025-26, %)")
-    ax.set_ylabel("FY2025-26 Imports from China + Hong Kong (Log Scale)")
+    ax.set_xlabel("China + Hong Kong Share of India's World Imports (FY2025-26, %)", fontsize=11.0, fontweight="medium")
+    ax.set_ylabel("FY2025-26 Imports from China + Hong Kong (Log Scale)", fontsize=11.0, fontweight="medium")
+    ax.tick_params(axis="both", labelsize=10.2)
 
     # Zone headers cleanly in upper headroom
-    ax.text(91.5, 34000, "Extreme Dependence (≥80%)\n722 HS6 lines ($25.7B)", ha="center", va="top", fontsize=8.8, fontweight="bold", color=CORAL)
-    ax.text(65.0, 34000, "Majority Dependence (50–80%)\n949 HS6 lines ($69.5B)", ha="center", va="top", fontsize=8.8, fontweight="bold", color="#B45309")
+    ax.text(91.8, 41500, "Extreme Dependence (≥80%)\n722 HS6 lines ($25.7B)", ha="center", va="top", fontsize=9.1, fontweight="bold", color=CORAL)
+    ax.text(64.5, 41500, "Majority Dependence (50–80%)\n949 HS6 lines ($69.5B)", ha="center", va="top", fontsize=9.1, fontweight="bold", color="#B45309")
 
     # Dynamically pull values & shares from df — never hardcode numbers!
     # Format: hs6 -> (short_title, extra_suffix, dx, dy, ha)
     specs = {
-        "851779": ("Phone/telecom parts", " → 89% H1'27", -120, 18, "left"),
-        "854231": ("Processors/ICs", "", -45, 22, "center"),
-        "847130": ("Laptops", "", -8, 22, "center"),
-        "850760": ("Li-ion batteries", "", -10, 26, "center"),
-        "854232": ("Memory ICs", "", -2, 20, "center"),
-        "854239": ("Other ICs", "", 16, 10, "left"),
-        "710692": ("Silver (HK)", "", -45, 20, "center"),
-        "710812": ("Gold (HK)", "", 18, 16, "left"),
-        "710239": ("Diamonds (HK)", "", -78, -26, "center"),
-        "854142": ("Solar PV cells", " → 20% H1'27", -78, -28, "center"),
-        "852491": ("LCD displays", "", -10, 20, "center"),
-        "852412": ("OLED displays", "", 22, -26, "left"),
-        "850300": ("Motor/gen parts", "", -4, -32, "center"),
-        "310210": ("Urea", "", 14, -22, "left"),
-        "851713": ("Smartphones", "", 8, -26, "center"),
+        "851779": ("Phone/telecom parts", " → 89% H1'27", -138, 22, "left"),
+        "854231": ("Processors/ICs", "", -48, 22, "center"),
+        "847130": ("Laptops", "", -4, 24, "center"),
+        "850760": ("Li-ion batteries", "", -6, 26, "center"),
+        "854232": ("Memory ICs", "", -6, 24, "center"),
+        "854239": ("Other ICs", "", 16, 8, "left"),
+        "710692": ("Silver (HK)", "", -48, 22, "center"),
+        "710812": ("Gold (HK)", "", 18, 18, "left"),
+        "710239": ("Diamonds (HK)", "", -72, -30, "center"),
+        "854142": ("Solar PV cells", " → 20% H1'27", -92, -30, "center"),
+        "852491": ("LCD displays", "", -10, 22, "center"),
+        "852412": ("OLED displays", "", 2, -34, "center"),
+        "850300": ("Motor/gen parts", "", 10, -34, "center"),
+        "310210": ("Urea", "", 14, -26, "left"),
+        "851713": ("Smartphones", "", 6, -34, "center"),
     }
     hs_idx = df.set_index("hs6")
     for code, (name, suffix, dx, dy, ha) in specs.items():
@@ -268,11 +269,11 @@ def fig03_dependence_bubble(hs: pd.DataFrame) -> None:
             xytext=(dx, dy),
             textcoords="offset points",
             ha=ha,
-            fontsize=7.6,
-            fontweight="bold" if r["cnhk_fy26_m"] >= 3500 else "normal",
+            fontsize=8.6,
+            fontweight="bold" if r["cnhk_fy26_m"] >= 3500 else "medium",
             color=DARK_TEXT,
-            bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#CBD5E1", alpha=0.92),
-            arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.75),
+            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#94A3B8", lw=0.8, alpha=0.95),
+            arrowprops=dict(arrowstyle="-", color="#475569", lw=0.95),
             zorder=5,
         )
 
@@ -281,17 +282,14 @@ def fig03_dependence_bubble(hs: pd.DataFrame) -> None:
         mpatches.Patch(color=TEAL, label="Capital (folded)"),
         mpatches.Patch(color=CORAL, label="Consumer (folded)"),
     ]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=9.0, frameon=True, facecolor="white", edgecolor="#E2E8F0")
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=9.8, frameon=True, facecolor="white", edgecolor="#CBD5E1")
     clean_axes(ax, "y")
 
-    add_header_footer(
-        fig,
-        "The Concentration Map: Where India's Supply Chain Depends Most Heavily on China + Hong Kong",
-        "Each bubble is one HS6 product with ≥$30M China+HK imports in FY2025-26 (644 products shown; 61.1% of China+HK value sits at ≥50% share).",
-        "Source: DGCI&S FY2025-26 HS6 imports across all 236 countries; UN BEC Rev. 5 folded end-use classification.",
-    )
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.85, bottom=0.11)
-    fig.savefig(FIG_DIR / "03_dependence_bubble_fy26.png", dpi=300)
+    fig.text(0.03, 0.968, "The Concentration Map: Where India's Supply Chain Depends Most Heavily on China + Hong Kong", fontsize=12.1, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.922, "Each bubble is one HS6 product with ≥$30M China+HK imports in FY2025-26 (644 products shown; 61.1% of China+HK value sits at ≥50% share).", fontsize=9.1, color="#475569", va="top")
+    fig.text(0.03, 0.015, "Source: DGCI&S FY2025-26 HS6 imports across all 236 countries; UN BEC Rev. 5 folded end-use classification.", fontsize=8.8, color=SLATE, va="bottom")
+    fig.subplots_adjust(left=0.085, right=0.98, top=0.86, bottom=0.115)
+    fig.savefig(FIG_DIR / "03_dependence_bubble_fy26.png", dpi=350)
     plt.close(fig)
 
 
@@ -315,11 +313,11 @@ def fig04_dependence_shift(hs: pd.DataFrame) -> None:
     sub["delta"] = sub["cnhk_share_h1_fy27_pct"] - sub["cnhk_share_fy24_pct"]
     sub = sub.sort_values("delta", ascending=True)
 
-    fig, ax = plt.subplots(figsize=(12.0, 6.7))
+    fig, ax = plt.subplots(figsize=(10.2, 6.2))
     y = np.arange(len(sub))
 
-    ax.axvline(50, color=AMBER, linestyle=":", linewidth=1.0, alpha=0.8)
-    ax.axvline(80, color=CORAL, linestyle=":", linewidth=1.0, alpha=0.8)
+    ax.axvline(50, color=AMBER, linestyle=":", linewidth=1.3, alpha=0.85)
+    ax.axvline(80, color=CORAL, linestyle=":", linewidth=1.3, alpha=0.85)
 
     for i, (_, r) in enumerate(sub.iterrows()):
         s24 = r["cnhk_share_fy24_pct"]
@@ -329,36 +327,33 @@ def fig04_dependence_shift(hs: pd.DataFrame) -> None:
             "",
             xy=(s27, i),
             xytext=(s24, i),
-            arrowprops=dict(arrowstyle="-|>", color=col, lw=2.4, mutation_scale=13),
+            arrowprops=dict(arrowstyle="-|>", color=col, lw=2.9, mutation_scale=15),
         )
-        ax.scatter([s24], [i], color="white", edgecolors=SLATE, s=55, linewidths=1.5, zorder=4)
-        ax.scatter([s27], [i], color=col, s=60, zorder=5)
+        ax.scatter([s24], [i], color="white", edgecolors="#475569", s=74, linewidths=1.8, zorder=4)
+        ax.scatter([s27], [i], color=col, s=80, zorder=5)
 
         diff = s27 - s24
-        txt_x = max(s24, s27) + 2.0
-        ax.text(txt_x, i, f"{s24:.0f}% → {s27:.0f}% ({diff:+.0f} pp)", va="center", ha="left", fontsize=8.6, fontweight="bold", color=col)
+        txt_x = max(s24, s27) + 2.2
+        ax.text(txt_x, i, f"{s24:.0f}% → {s27:.0f}% ({diff:+.0f} pp)", va="center", ha="left", fontsize=9.6, fontweight="bold", color=col)
 
     ax.set_yticks(y)
-    ax.set_yticklabels(sub["label"], fontsize=9.3)
+    ax.set_yticklabels(sub["label"], fontsize=10.2, color=DARK_TEXT)
     ax.set_xlim(-2, 122)
     ax.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax.set_xlabel("China + Hong Kong Share of India's World Imports (%)")
+    ax.tick_params(axis="x", labelsize=10.0)
+    ax.set_xlabel("China + Hong Kong Share of India's World Imports (%)", fontsize=10.8, fontweight="medium")
     clean_axes(ax, "x")
 
-    ax.scatter([], [], color="white", edgecolors=SLATE, s=55, linewidths=1.5, label="FY2023-24 share")
-    ax.scatter([], [], color=CORAL, s=60, label="H1 FY27 share (increased dependence)")
-    ax.scatter([], [], color=TEAL, s=60, label="H1 FY27 share (reduced dependence)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.48, 1.09), ncol=3, fontsize=8.8)
+    ax.scatter([], [], color="white", edgecolors="#475569", s=74, linewidths=1.8, label="FY2023-24 share")
+    ax.scatter([], [], color=CORAL, s=80, label="H1 FY27 (increased dependence)")
+    ax.scatter([], [], color=TEAL, s=80, label="H1 FY27 (reduced dependence)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.47, 1.095), ncol=3, fontsize=9.4, columnspacing=1.1, handletextpad=0.4)
 
-    add_header_footer(
-        fig,
-        "Diverging Dependence: Policy Cut Solar, Laptops & Penicillin — While Electronics & Styrene Surged",
-        "Change in China+HK share of India's world imports from FY2023-24 (hollow dot) to H1 FY27 Apr–Sep 2026 (filled arrow).",
-        "Source: DGCI&S HS6 imports (FY2023-24 vs Apr–Sep 2026). Labels note active trade/industrial policy measures.",
-        title_size=13.2,
-    )
-    fig.subplots_adjust(left=0.29, right=0.97, top=0.80, bottom=0.12)
-    fig.savefig(FIG_DIR / "04_dependence_shift_fy24_to_h1fy27.png", dpi=300)
+    fig.text(0.03, 0.968, "Diverging Dependence: Policy Cut Solar, Laptops & Penicillin — While Electronics & Styrene Surged", fontsize=12.0, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.920, "Change in China+HK share of India's world imports from FY2023-24 (hollow dot) to H1 FY27 Apr–Sep 2026 (filled arrow).", fontsize=9.8, color="#475569", va="top")
+    fig.text(0.03, 0.015, "Source: DGCI&S HS6 imports (FY2023-24 vs Apr–Sep 2026). Labels note active trade/industrial policy measures.", fontsize=8.6, color=SLATE, va="bottom")
+    fig.subplots_adjust(left=0.335, right=0.98, top=0.80, bottom=0.125)
+    fig.savefig(FIG_DIR / "04_dependence_shift_fy24_to_h1fy27.png", dpi=350)
     plt.close(fig)
 
 
@@ -380,9 +375,9 @@ def fig05_sector_spotlights(sec: pd.DataFrame) -> None:
     }
     keep["short"] = keep["spotlight_sector"].map(short_names)
     y = np.arange(len(keep))
-    h = 0.36
+    h = 0.37
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 6.4), sharey=True, gridspec_kw={"width_ratios": [1.3, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.1), sharey=True, gridspec_kw={"width_ratios": [1.35, 1.0]})
 
     ax1.barh(y - h / 2, keep["cnhk_fy24_m"] / 1000, height=h, color="#93C5FD", label="FY2023-24")
     ax1.barh(y + h / 2, keep["cnhk_fy26_m"] / 1000, height=h, color=NAVY, label="FY2025-26")
@@ -392,38 +387,37 @@ def fig05_sector_spotlights(sec: pd.DataFrame) -> None:
         yoy_h1 = r["cnhk_h1_yoy_pct"]
         tag_col = CORAL if yoy_h1 >= 25 else (TEAL if yoy_h1 <= -10 else SLATE)
         yoy_str = f"{yoy_h1:+.1f}%" if abs(yoy_h1) < 1.0 else f"{yoy_h1:+.0f}%"
-        ax1.text(v26 + 0.8, i + h / 2, f"${v26:.1f}B  (H1'27: {yoy_str})", va="center", ha="left", fontsize=8.3, fontweight="bold", color=tag_col)
+        ax1.text(v26 + 0.9, i + h / 2, f"${v26:.1f}B  (H1'27: {yoy_str})", va="center", ha="left", fontsize=9.0, fontweight="bold", color=tag_col)
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels(keep["short"], fontsize=9.3)
-    ax1.set_xlabel("China + Hong Kong Imports (USD Billion)")
-    ax1.set_xlim(0, 68)
-    ax1.set_title("A. Value (FY24 vs FY26) & H1 FY27 Momentum", loc="left", fontsize=11, pad=10)
-    ax1.legend(loc="lower right", fontsize=9)
+    ax1.set_yticklabels(keep["short"], fontsize=10.0, color=DARK_TEXT)
+    ax1.set_xlabel("China + Hong Kong Imports (USD Billion)", fontsize=10.5)
+    ax1.tick_params(axis="x", labelsize=9.8)
+    ax1.set_xlim(0, 74)
+    ax1.set_title("A. Value (FY24 vs FY26) & H1 FY27 Momentum", loc="left", fontsize=10.8, pad=10)
+    ax1.legend(loc="lower right", fontsize=9.4)
     clean_axes(ax1, "x")
 
-    ax2.axvline(50, color=AMBER, linestyle="--", lw=1.0, alpha=0.8)
-    ax2.axvline(80, color=CORAL, linestyle="--", lw=1.0, alpha=0.8)
+    ax2.axvline(50, color=AMBER, linestyle="--", lw=1.2, alpha=0.85)
+    ax2.axvline(80, color=CORAL, linestyle="--", lw=1.2, alpha=0.85)
     ax2.barh(y - h / 2, keep["cnhk_share_fy26_pct"], height=h, color="#CBD5E1", label="FY2025-26 Share")
     ax2.barh(y + h / 2, keep["cnhk_share_h1_fy27_pct"], height=h, color=AMBER, label="H1 FY27 Share")
     for i, r in keep.iterrows():
-        ax2.text(r["cnhk_share_h1_fy27_pct"] + 1.5, i + h / 2, f"{r['cnhk_share_h1_fy27_pct']:.1f}%", va="center", ha="left", fontsize=8.3, fontweight="bold", color=DARK_TEXT)
+        ax2.text(r["cnhk_share_h1_fy27_pct"] + 1.8, i + h / 2, f"{r['cnhk_share_h1_fy27_pct']:.1f}%", va="center", ha="left", fontsize=9.1, fontweight="bold", color=DARK_TEXT)
 
-    ax2.set_xlabel("China + HK Share of India's World Imports (%)")
-    ax2.set_xlim(0, 102)
+    ax2.set_xlabel("China + HK Share of India's World Imports (%)", fontsize=10.5)
+    ax2.tick_params(axis="x", labelsize=9.8)
+    ax2.set_xlim(0, 105)
     ax2.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax2.set_title("B. Market Share Concentration (FY26 vs H1 FY27)", loc="left", fontsize=11, pad=10)
-    ax2.legend(loc="lower right", fontsize=9)
+    ax2.set_title("B. Market Share (FY26 vs H1 FY27)", loc="left", fontsize=10.8, pad=10)
+    ax2.legend(loc="lower right", fontsize=9.4)
     clean_axes(ax2, "x")
 
-    add_header_footer(
-        fig,
-        "Sector Scorecard: Electronics ($48.9B) & Lithium-Ion (86% Share) Power Growth as Solar Contracts",
-        "Hong Kong accounts for $10.0B of the $10.5B Chapter 71 bullion/diamonds bar (FY26), which cooled -22% in H1 FY27.",
-        "Source: DGCI&S HS6 imports (FY2023-24, FY2025-26, and Apr–Sep 2026 vs Apr–Sep 2025).",
-    )
-    fig.subplots_adjust(left=0.25, right=0.98, top=0.83, bottom=0.12, wspace=0.10)
-    fig.savefig(FIG_DIR / "05_sector_spotlights_fy24_fy26_h1fy27.png", dpi=300)
+    fig.text(0.03, 0.968, "Sector Scorecard: Electronics ($48.9B) & Lithium-Ion (86% Share) Power Growth as Solar Contracts", fontsize=13.2, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.920, "Hong Kong accounts for $10.0B of the $10.5B Chapter 71 bullion/diamonds bar (FY26), which cooled -22% in H1 FY27.", fontsize=9.8, color="#475569", va="top")
+    fig.text(0.03, 0.015, "Source: DGCI&S HS6 imports (FY2023-24, FY2025-26, and Apr–Sep 2026 vs Apr–Sep 2025).", fontsize=8.6, color=SLATE, va="bottom")
+    fig.subplots_adjust(left=0.28, right=0.98, top=0.83, bottom=0.125, wspace=0.09)
+    fig.savefig(FIG_DIR / "05_sector_spotlights_fy24_fy26_h1fy27.png", dpi=350)
     plt.close(fig)
 
 
@@ -553,47 +547,46 @@ def fig08_policy_scorecard(pol_join: pd.DataFrame) -> None:
     sub["label"] = [p[1] for p in picks]
     sub = sub.iloc[::-1].reset_index()
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 6.7), sharey=True, gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.2), sharey=True, gridspec_kw={"width_ratios": [1.18, 1.0]})
     y = np.arange(len(sub))
-    h = 0.36
+    h = 0.37
 
     ax1.barh(y - h / 2, sub["cnhk_share_fy24_pct"], height=h, color="#93C5FD", label="FY2023-24 (Pre-measure)")
     ax1.barh(y + h / 2, sub["cnhk_share_h1_fy27_pct"], height=h, color=NAVY, label="H1 FY27 (Apr–Sep 2026)")
     for i, r in sub.iterrows():
         chg = r["cnhk_share_h1_fy27_pct"] - r["cnhk_share_fy24_pct"]
         col = TEAL if chg < 0 else CORAL
-        ax1.text(max(r["cnhk_share_fy24_pct"], r["cnhk_share_h1_fy27_pct"]) + 1.5, i, f"{chg:+.1f} pp", va="center", ha="left", fontsize=8.5, fontweight="bold", color=col)
+        ax1.text(max(r["cnhk_share_fy24_pct"], r["cnhk_share_h1_fy27_pct"]) + 1.8, i, f"{chg:+.1f} pp", va="center", ha="left", fontsize=9.3, fontweight="bold", color=col)
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels(sub["label"], fontsize=8.9)
-    ax1.set_xlim(0, 114)
+    ax1.set_yticklabels(sub["label"], fontsize=9.6, color=DARK_TEXT)
+    ax1.set_xlim(0, 120)
     ax1.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax1.set_xlabel("China + HK Share of India's Imports (%)")
-    ax1.set_title("A. China+HK Share Shift (FY24 → H1 FY27)", loc="left", fontsize=10.8, pad=26)
-    ax1.legend(loc="upper left", bbox_to_anchor=(0.0, 1.075), ncol=2, fontsize=8.5)
+    ax1.tick_params(axis="x", labelsize=9.8)
+    ax1.set_xlabel("China + HK Share of India's Imports (%)", fontsize=10.5)
+    ax1.set_title("A. China+HK Share Shift (FY24 → H1 FY27)", loc="left", fontsize=11.2, pad=26)
+    ax1.legend(loc="upper left", bbox_to_anchor=(0.0, 1.078), ncol=2, fontsize=9.0)
     clean_axes(ax1, "x")
 
     ax2.barh(y - h / 2, sub["asean5_share_fy24_pct"], height=h, color="#A7F3D0", label="ASEAN-5 FY2023-24")
     ax2.barh(y + h / 2, sub["asean5_share_h1_fy27_pct"], height=h, color=TEAL, label="ASEAN-5 H1 FY27")
     for i, r in sub.iterrows():
         chg = r["asean5_share_h1_fy27_pct"] - r["asean5_share_fy24_pct"]
-        ax2.text(max(r["asean5_share_fy24_pct"], r["asean5_share_h1_fy27_pct"]) + 1.5, i, f"{chg:+.1f} pp", va="center", ha="left", fontsize=8.4, fontweight="bold", color=DARK_TEXT)
+        ax2.text(max(r["asean5_share_fy24_pct"], r["asean5_share_h1_fy27_pct"]) + 1.8, i, f"{chg:+.1f} pp", va="center", ha="left", fontsize=9.2, fontweight="bold", color=DARK_TEXT)
 
-    ax2.set_xlim(0, 84)
+    ax2.set_xlim(0, 88)
     ax2.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax2.set_xlabel("ASEAN-5 Share of India's Imports (%)")
-    ax2.set_title("B. ASEAN-5 Substitution / Rerouting Check", loc="left", fontsize=10.8, pad=26)
-    ax2.legend(loc="upper left", bbox_to_anchor=(0.0, 1.075), ncol=2, fontsize=8.5)
+    ax2.tick_params(axis="x", labelsize=9.8)
+    ax2.set_xlabel("ASEAN-5 Share of India's Imports (%)", fontsize=10.5)
+    ax2.set_title("B. ASEAN-5 Substitution / Rerouting Check", loc="left", fontsize=11.2, pad=26)
+    ax2.legend(loc="upper left", bbox_to_anchor=(0.0, 1.078), ncol=2, fontsize=9.0)
     clean_axes(ax2, "x")
 
-    add_header_footer(
-        fig,
-        "What Worked, What Rerouted, and What Rebounded: India's 2024–26 Trade Measures at HS6",
-        "Penicillin MIP & solar ALMM cut China+HK imports by 50–68%, solar duties shifted share to ASEAN-5, and QCO withdrawals triggered a petrochemical surge.",
-        "Source: DGCI&S HS6 imports joined to primary-source policy notifications (DGTR, CBIC, MNRE, DGFT, DCPC); see docs/policy_measures_tracker.csv.",
-    )
-    fig.subplots_adjust(left=0.23, right=0.97, top=0.79, bottom=0.12, wspace=0.12)
-    fig.savefig(FIG_DIR / "08_policy_scorecard_hs6.png", dpi=300)
+    fig.text(0.03, 0.968, "What Worked, What Rerouted, and What Rebounded: India's 2024–26 Trade Measures at HS6", fontsize=13.0, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.920, "Penicillin MIP & solar ALMM cut China+HK imports by 50–68%, solar duties shifted share to ASEAN-5, and QCO withdrawals triggered a petrochemical surge.", fontsize=9.2, color="#475569", va="top")
+    fig.text(0.03, 0.015, "Source: DGCI&S HS6 imports joined to primary-source policy notifications (DGTR, CBIC, MNRE, DGFT, DCPC); see docs/policy_measures_tracker.csv.", fontsize=8.4, color=SLATE, va="bottom")
+    fig.subplots_adjust(left=0.255, right=0.975, top=0.79, bottom=0.125, wspace=0.10)
+    fig.savefig(FIG_DIR / "08_policy_scorecard_hs6.png", dpi=350)
     plt.close(fig)
 
 
