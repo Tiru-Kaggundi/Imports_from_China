@@ -201,79 +201,84 @@ def fig02_bec_stacked_bar(bec: pd.DataFrame) -> None:
 
 def fig03_dependence_bubble(hs: pd.DataFrame) -> None:
     df = hs[hs["cnhk_fy26_m"] >= 30.0].copy()
-    fig, ax = plt.subplots(figsize=(10.4, 6.7))
+    fig, ax = plt.subplots(figsize=(10.8, 6.9))
 
-    ax.axvspan(80, 103, color="#FEE2E2", alpha=0.45, zorder=0)
+    ax.axvspan(80, 106, color="#FEE2E2", alpha=0.45, zorder=0)
     ax.axvspan(50, 80, color="#FEF3C7", alpha=0.25, zorder=0)
-    ax.axvline(80, color=CORAL, linestyle="--", linewidth=1.6, zorder=1)
-    ax.axvline(50, color=AMBER, linestyle="--", linewidth=1.3, zorder=1)
+    ax.axvline(80, color=CORAL, linestyle="--", linewidth=1.4, zorder=1)
+    ax.axvline(50, color=AMBER, linestyle="--", linewidth=1.2, zorder=1)
 
     for cls, label in [("INT", "Intermediate (folded)"), ("CAP", "Capital (folded)"), ("CONS", "Consumer (folded)")]:
         sub = df[df["bec5_end_use_folded"] == cls]
-        sizes = np.clip(sub["cnhk_fy26_m"] * 0.115, 16, 1150)
+        sizes = np.clip(sub["cnhk_fy26_m"] * 0.11, 15, 1100)
         ax.scatter(
             sub["cnhk_share_fy26_pct"],
             sub["cnhk_fy26_m"],
             s=sizes,
             color=BEC_COLORS[cls],
-            alpha=0.75,
+            alpha=0.76,
             edgecolors="white",
-            linewidths=0.75,
+            linewidths=0.7,
             label=label,
             zorder=3,
         )
 
     ax.set_yscale("log")
-    ax.set_xlim(-2, 103)
-    ax.set_ylim(25, 48000)
+    ax.set_xlim(-2, 106)
+    ax.set_ylim(25, 52000)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
     ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"${int(v):,}M" if v < 1000 else f"${v/1000:.0f}B"))
     ax.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax.set_xlabel("China + Hong Kong Share of India's World Imports (FY2025-26, %)", fontsize=11.0, fontweight="medium")
-    ax.set_ylabel("FY2025-26 Imports from China + Hong Kong (Log Scale)", fontsize=11.0, fontweight="medium")
-    ax.tick_params(axis="both", labelsize=10.2)
+    ax.set_xlabel("China + Hong Kong Share of India's World Imports (FY2025-26, %)", fontsize=10.8, fontweight="medium")
+    ax.set_ylabel("FY2025-26 Imports from China + Hong Kong (Log Scale)", fontsize=10.8, fontweight="medium")
+    ax.tick_params(axis="both", labelsize=10.0)
 
-    # Zone headers cleanly in upper headroom
-    ax.text(91.8, 41500, "Extreme Dependence (≥80%)\n722 HS6 lines ($25.7B)", ha="center", va="top", fontsize=9.1, fontweight="bold", color=CORAL)
-    ax.text(64.5, 41500, "Majority Dependence (50–80%)\n949 HS6 lines ($69.5B)", ha="center", va="top", fontsize=9.1, fontweight="bold", color="#B45309")
+    # Zone headers cleanly centered in open top headroom, well clear of 50%/80% lines
+    ax.text(93.0, 45000, "Extreme Dependence (≥80%)\n722 HS6 lines ($25.7B)", ha="center", va="top", fontsize=8.8, fontweight="bold", color=CORAL)
+    ax.text(65.0, 45000, "Majority Dependence (50–80%)\n949 HS6 lines ($69.5B)", ha="center", va="top", fontsize=8.8, fontweight="bold", color="#B45309")
 
     # Dynamically pull values & shares from df — never hardcode numbers!
-    # Format: hs6 -> (short_title, extra_suffix, dx, dy, ha)
+    # Exact data-coordinate box centers (tx, ty) carefully positioned in open whitespace with zero bubble/box overlap.
+    # Format: hs6 -> (short_title, extra_suffix, tx, ty, ha)
     specs = {
-        "851779": ("Phone/telecom parts", " → 89% H1'27", -138, 22, "left"),
-        "854231": ("Processors/ICs", "", -48, 22, "center"),
-        "847130": ("Laptops", "", -4, 24, "center"),
-        "850760": ("Li-ion batteries", "", -6, 26, "center"),
-        "854232": ("Memory ICs", "", -6, 24, "center"),
-        "854239": ("Other ICs", "", 16, 8, "left"),
-        "710692": ("Silver (HK)", "", -48, 22, "center"),
-        "710812": ("Gold (HK)", "", 18, 18, "left"),
-        "710239": ("Diamonds (HK)", "", -72, -30, "center"),
-        "854142": ("Solar PV cells", " → 20% H1'27", -92, -30, "center"),
-        "852491": ("LCD displays", "", -10, 22, "center"),
-        "852412": ("OLED displays", "", 2, -34, "center"),
-        "850300": ("Motor/gen parts", "", 10, -34, "center"),
-        "310210": ("Urea", "", 14, -26, "left"),
-        "851713": ("Smartphones", "", 6, -34, "center"),
+        "851779": ("Phone/telecom parts", " → 89% H1'27", 60.5, 22500, "center"),
+        "854231": ("Processors/ICs", "", 37.0, 18500, "center"),
+        "847130": ("Laptops", "", 85.2, 16500, "center"),
+        "850760": ("Li-ion batteries", "", 95.5, 10800, "center"),
+        "854232": ("Memory ICs", "", 55.2, 9600, "center"),
+        "854239": ("Other ICs", "", 64.2, 6200, "center"),
+        "710692": ("Silver (HK)", "", 22.8, 8800, "center"),
+        "710812": ("Gold (HK)", "", 10.8, 6200, "center"),
+        "710239": ("Diamonds (HK)", "", 27.0, 2150, "center"),
+        "854142": ("Solar PV cells", " → 20% H1'27", 45.8, 1520, "center"),
+        "852491": ("LCD displays", "", 97.6, 3150, "center"),
+        "852412": ("OLED displays", "", 73.2, 2450, "center"),
+        "850300": ("Motor/gen parts", "", 85.2, 2450, "center"),
+        "310210": ("Urea", "", 10.8, 1620, "center"),
+        "851713": ("Smartphones", "", 97.2, 1180, "center"),
     }
     hs_idx = df.set_index("hs6")
-    for code, (name, suffix, dx, dy, ha) in specs.items():
+    for code, (name, suffix, tx, ty, ha) in specs.items():
         if code not in hs_idx.index:
             continue
         r = hs_idx.loc[code]
         val_b = r["cnhk_fy26_m"] / 1000.0
         sh = r["cnhk_share_fy26_pct"]
+        bub_size = float(np.clip(r["cnhk_fy26_m"] * 0.11, 15, 1100))
+        shrink_pt = float(np.sqrt(bub_size / np.pi) + 2.0)
         txt = f"{name}\n${val_b:.1f}B ({sh:.0f}%{suffix})"
         ax.annotate(
             txt,
             xy=(sh, r["cnhk_fy26_m"]),
-            xytext=(dx, dy),
-            textcoords="offset points",
+            xytext=(tx, ty),
+            textcoords="data",
             ha=ha,
-            fontsize=8.6,
+            va="center",
+            fontsize=7.3,
             fontweight="bold" if r["cnhk_fy26_m"] >= 3500 else "medium",
             color=DARK_TEXT,
-            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#94A3B8", lw=0.8, alpha=0.95),
-            arrowprops=dict(arrowstyle="-", color="#475569", lw=0.95),
+            bbox=dict(boxstyle="round,pad=0.20", fc="white", ec="#94A3B8", lw=0.65, alpha=0.96),
+            arrowprops=dict(arrowstyle="-", color="#64748B", lw=0.8, shrinkB=shrink_pt),
             zorder=5,
         )
 
@@ -282,14 +287,14 @@ def fig03_dependence_bubble(hs: pd.DataFrame) -> None:
         mpatches.Patch(color=TEAL, label="Capital (folded)"),
         mpatches.Patch(color=CORAL, label="Consumer (folded)"),
     ]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=9.8, frameon=True, facecolor="white", edgecolor="#CBD5E1")
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=9.4, frameon=True, facecolor="white", edgecolor="#CBD5E1")
     clean_axes(ax, "y")
 
-    fig.text(0.03, 0.968, "The Concentration Map: Where India's Supply Chain Depends Most Heavily on China + Hong Kong", fontsize=12.1, fontweight="bold", color=DARK_TEXT, va="top")
-    fig.text(0.03, 0.922, "Each bubble is one HS6 product with ≥$30M China+HK imports in FY2025-26 (644 products shown; 61.1% of China+HK value sits at ≥50% share).", fontsize=9.1, color="#475569", va="top")
-    fig.text(0.03, 0.015, "Source: DGCI&S FY2025-26 HS6 imports across all 236 countries; UN BEC Rev. 5 folded end-use classification.", fontsize=8.8, color=SLATE, va="bottom")
-    fig.subplots_adjust(left=0.085, right=0.98, top=0.86, bottom=0.115)
-    fig.savefig(FIG_DIR / "03_dependence_bubble_fy26.png", dpi=350)
+    fig.text(0.03, 0.968, "The Concentration Map: Where India's Supply Chain Depends Most Heavily on China + Hong Kong", fontsize=12.4, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.922, "Each bubble is one HS6 product with ≥$30M China+HK imports in FY2025-26 (644 products shown; 61.1% of China+HK value sits at ≥50% share).", fontsize=9.2, color="#475569", va="top")
+    fig.text(0.03, 0.015, "Source: DGCI&S FY2025-26 HS6 imports across all 236 countries; UN BEC Rev. 5 folded end-use classification.", fontsize=8.6, color=SLATE, va="bottom")
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.86, bottom=0.115)
+    fig.savefig(FIG_DIR / "03_dependence_bubble_fy26.png", dpi=600)
     plt.close(fig)
 
 
