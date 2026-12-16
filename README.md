@@ -1,9 +1,9 @@
-# India's imports from China (+ Hong Kong): FY2025-26 refresh
+# How Dependent Is India on China Now? (FY2025-26 & H1 FY27 Refresh)
 
-Data and code behind a full refresh of the Indian Westerlies post
-[*China's share in India's Imports: An analysis with focus on Intermediates and Capital Goods*](https://indianwesterlies.substack.com/p/chinas-share-in-indias-importshtml)
-(May 2024, FY2023-24 data). The new post is rebuilt around **FY2025-26** data and
-**April–September 2026** (H1 FY27) momentum, and links back to the 2024 post.
+Data and code behind the *Indian Westerlies* post
+[*How Dependent Is India on China Now?*](https://indianwesterlies.substack.com/p/how-dependent-is-india-on-china-now)
+(December 2026), a full **FY2025-26** and **April–September 2026** (H1 FY27) refresh of the May 2024 analysis
+[*China's share in India's Imports: An analysis with focus on Intermediates and Capital Goods*](https://indianwesterlies.substack.com/p/chinas-share-in-indias-importshtml).
 
 ## Key conventions
 
@@ -146,6 +146,6 @@ Only what this analysis needs was copied:
 - [x] **Exports & trade balance:** Country-level exports (FY23–FY26 + monthly Apr–Sep 2025 & Apr–Sep 2026) cleaned and joined to imports ([`data/processed/dgcis_trade_balance_summary.csv`](data/processed/dgcis_trade_balance_summary.csv)).
 - [x] **Stage 1 HS6 analysis, policy tracker & charts:** Analytical tables ([`data/processed/analysis/tables_for_post.md`](data/processed/analysis/tables_for_post.md)), 15-measure primary-source policy tracker ([`docs/policy_measures_tracker.csv`](docs/policy_measures_tracker.csv)), China GACC CY2025 partner dataset ([`data/reference/china_major_partners_cy2025.csv`](data/reference/china_major_partners_cy2025.csv)), and 9 high-resolution charts (`01`–`09`; 300–600 dpi).
 - [x] **Stage 2 HS8 unit-value & trade-remedy verification:** All 15 DGCI&S HS8 `.xls` files (10,757 HS8 codes × 11 complete Asian partners, reconciling to `$0.00` against HS6) cleaned, sliced, audited ([`data/processed/hs8_audit_report.md`](data/processed/hs8_audit_report.md)), and visualised in 3 additional 350-dpi charts (`10`–`12`).
-- [x] **Substack post & visual pack:** Complete post finalized on *Indian Westerlies* with all 12 high-resolution (300–600 dpi) charts and 9 verified tables; local markdown draft archived in [`docs/post_draft_fy26.md`](docs/post_draft_fy26.md).
+- [x] **Published Substack post:** [*How Dependent Is India on China Now?*](https://indianwesterlies.substack.com/p/how-dependent-is-india-on-china-now) published on *Indian Westerlies* (December 2026) with all 12 high-resolution (300–600 dpi) charts and 9 verified tables; local markdown draft archived in [`docs/post_draft_fy26.md`](docs/post_draft_fy26.md).
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the full plan.
