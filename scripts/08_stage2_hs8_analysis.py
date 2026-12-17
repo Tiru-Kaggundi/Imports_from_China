@@ -39,9 +39,9 @@ def main() -> None:
     # 1. Penicillin / 6-APA / Amoxicillin MIP Monthly Verification
     # ------------------------------------------------------------------
     mip_meta = {
-        "29411010": ("Penicillin-G & salts", 2216, round(2216 / 88.0, 2)),
-        "29411030": ("Amoxicillin & salts", 2733, round(2733 / 88.0, 2)),
-        "29411050": ("6-APA", 3405, round(3405 / 88.0, 2)),
+        "29411010": ("Penicillin-G & salts", 2216, round(2216 / 94.0, 2)),
+        "29411030": ("Amoxicillin & salts", 2733, round(2733 / 94.0, 2)),
+        "29411050": ("6-APA", 3405, round(3405 / 94.0, 2)),
         "29411090": ("Other penicillins (control)", None, None),
     }
     mip_rows = []
@@ -166,15 +166,21 @@ def main() -> None:
         "87038030": ("Battery electric cars", "NOS"),
         "87116020": ("Electric scooters", "NOS"),
         "84479020": ("Embroidery machines", "NOS"),
-        "85051190": ("Permanent / rare-earth magnets", "KGS"),
+        "85051190": ("Metal permanent magnets (other)", "KGS"),
+        "87141090": ("Motorcycle parts", "KGS"),
         "29411010": ("Penicillin-G (MIP)", "KGS"),
         "29411050": ("6-APA (MIP)", "KGS"),
         "85414200": ("Solar PV cells (ALMM List-II)", "NOS"),
     }
-    sub_m = m[(m["hs8"].isin(decomp_codes)) & (m["is_china_hk"])].groupby("hs8", as_index=False)[
+    m25 = ["2025_04", "2025_05", "2025_06", "2025_07", "2025_08", "2025_09"]
+    m26 = ["2026_04", "2026_05", "2026_06", "2026_07", "2026_08", "2026_09"]
+    sum_cols = (
         ["fy2023_24_usd", "fy2023_24_qty", "fy2025_26_usd", "fy2025_26_qty",
          "h1_fy2025_26_usd", "h1_fy2025_26_qty", "h1_fy2026_27_usd", "h1_fy2026_27_qty"]
-    ].sum()
+        + [f"m_{mo}_usd" for mo in m25 + m26]
+        + [f"m_{mo}_qty" for mo in m25 + m26]
+    )
+    sub_m = m[(m["hs8"].isin(decomp_codes)) & (m["is_china_hk"])].groupby("hs8", as_index=False)[sum_cols].sum()
     sub_m["label"] = sub_m["hs8"].map(lambda x: decomp_codes[x][0])
     sub_m["unit"] = sub_m["hs8"].map(lambda x: decomp_codes[x][1])
     for t in ["fy2023_24", "fy2025_26", "h1_fy2025_26", "h1_fy2026_27"]:
@@ -184,6 +190,22 @@ def main() -> None:
     sub_m["qty_h1_yoy_pct"] = (safe_div(sub_m["h1_fy2026_27_qty"], sub_m["h1_fy2025_26_qty"]) - 1) * 100
     sub_m["uv_h1_yoy_pct"] = (safe_div(sub_m["h1_fy2026_27_uv"], sub_m["h1_fy2025_26_uv"]) - 1) * 100
     sub_m["uv_26v24_pct"] = (safe_div(sub_m["fy2025_26_uv"], sub_m["fy2023_24_uv"]) - 1) * 100
+
+    # Monthly-median quantities & unit values (robust to single-month DGCI&S quantity glitches)
+    med_uv_26, med_uv_27, med_q_26, med_q_27 = [], [], [], []
+    for _, row in sub_m.iterrows():
+        u25 = [row[f"m_{mo}_usd"] / row[f"m_{mo}_qty"] for mo in m25 if row[f"m_{mo}_qty"] > 0]
+        u26 = [row[f"m_{mo}_usd"] / row[f"m_{mo}_qty"] for mo in m26 if row[f"m_{mo}_qty"] > 0]
+        q25 = [row[f"m_{mo}_qty"] for mo in m25]
+        q26 = [row[f"m_{mo}_qty"] for mo in m26]
+        med_uv_26.append(float(np.median(u25)) if u25 else np.nan)
+        med_uv_27.append(float(np.median(u26)) if u26 else np.nan)
+        med_q_26.append(float(np.median(q25)) if q25 else np.nan)
+        med_q_27.append(float(np.median(q26)) if q26 else np.nan)
+    sub_m["med_uv_h1_26"] = med_uv_26
+    sub_m["med_uv_h1_27"] = med_uv_27
+    sub_m["med_uv_h1_yoy_pct"] = (safe_div(sub_m["med_uv_h1_27"], sub_m["med_uv_h1_26"]) - 1) * 100
+    sub_m["med_qty_h1_yoy_pct"] = (safe_div(pd.Series(med_q_27), pd.Series(med_q_26)) - 1) * 100
     sub_m = sub_m.sort_values("h1_fy2026_27_m", ascending=False)
     sub_m.to_csv(AN_DIR / "hs8_electronics_and_liion_decomposition.csv", index=False)
 

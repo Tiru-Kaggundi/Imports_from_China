@@ -36,6 +36,11 @@ Data and code behind the *Indian Westerlies* post
 
 See [`data/processed/data_audit_report.md`](data/processed/data_audit_report.md) for the complete cleaning and reconciliation log.
 
+### Data & methodological updates (17 December 2026)
+- **Ireland consignment shift (`851779`, `854231`, `854232`):** Because DGCI&S reports imports by Country of Consignment, $3.35B of phone parts, processors, and memory chips consigned from Ireland in H1 FY26 dropped to $3.1M in H1 FY27 as billing shifted onto Asian/Chinese lines. Counting those three Irish lines alongside China+HK adjusts aggregate H1 FY27 YoY import growth from **+24.4% to +19.1%** and keeps combined `851779` phone-part share flat around **89.2%–89.7%** (excluding `851779`, the ≥80% concentration share edged down from 21.6% to 20.3%).
+- **Monthly medians for HS8 unit values (`scripts/08_stage2_hs8_analysis.py`, `scripts/09_stage2_figures.py`):** Raw DGCI&S monthly `.xls` files contain single-month quantity glitches in H1 FY27 for silicon wafers (`38180010`, June 2026), Hong Kong metal magnets (`85051190`, May 2026), embroidery machines (`84479020`, June 2026), and EV cars (`87038030`, August 2026). Figures `10` and `12` (Post Figures 9 and 6) now use **monthly medians** to filter out single-month anomalies; Figure `11` (Post Figure 7) updates Penicillin MIP USD benchmarks to H1 FY27 exchange rates (~₹94/$).
+- **Policy tracker (`docs/policy_measures_tracker.csv`):** Updated `POL-04` (DGTR solar cell ADD Case `AD(OI)-24/2024`, Sep 2025) from `Recommended (pending MoF)` to `Lapsed (not notified)` past the statutory 3-month Rule 18(1) window.
+
 ## Repository layout
 
 ```

@@ -66,51 +66,54 @@ def add_header_footer(fig: plt.Figure, title: str, subtitle: str, source: str, t
 
 
 def fig10_volume_vs_price(decomp: pd.DataFrame) -> None:
-    """Two-panel Volume vs Unit-Price decomposition across 12 key HS8 lines (H1 FY27 vs H1 FY26)."""
+    """Two-panel Volume vs Unit-Price decomposition across 12 clean HS8 lines (monthly medians, H1 FY27 vs H1 FY26)."""
     order = [
         ("85423200", "Memory ICs ($5.3B)"),
-        ("85177990", "Phone parts ex-PCBA ($7.9B)"),
+        ("85177990", "Phone parts ex-PCBA* ($7.9B)"),
         ("85076000", "Lithium-ion batteries ($3.4B)"),
         ("84713010", "Laptops / PCs ($2.5B; IMS)"),
         ("85177910", "Populated PCBs / PCBA ($0.25B)"),
         ("85414200", "Solar PV cells ($0.32B; ALMM)"),
         ("29411010", "Penicillin-G ($14M; MIP)"),
         ("29411050", "6-APA ($71M; MIP)"),
-        ("85051190", "Rare-earth / perm. magnets ($76M)"),
-        ("84479020", "Embroidery machines ($423M)"),
-        ("38180010", "Silicon wafers ($258M)"),
         ("87038030", "Battery electric cars ($261M)"),
+        ("85241230", "OLED TV panels ($189M)"),
+        ("87141090", "Motorcycle parts ($219M)"),
+        ("87116020", "Electric scooters ($144M)"),
     ]
     sub = decomp.set_index("hs8").loc[[o[0] for o in order]].copy()
     sub["lbl"] = [o[1] for o in order]
     sub = sub.iloc[::-1].reset_index()
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.2), sharey=True, gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.3), sharey=True, gridspec_kw={"width_ratios": [1.18, 1.0]})
     y = np.arange(len(sub))
 
-    # Panel A: Quantity YoY % (capped bar display for readability, exact number labeled)
-    qty_vals = sub["qty_h1_yoy_pct"].values
+    # Panel A: Monthly-median Quantity YoY % (capped bar display for readability)
+    qty_vals = sub["med_qty_h1_yoy_pct"].values
+    uv_vals = sub["med_uv_h1_yoy_pct"].values
     qty_disp = np.clip(qty_vals, -100, 260)
-    q_cols = [CORAL if (q > 25 and u < -15) else (TEAL if q < -15 else NAVY) for q, u in zip(qty_vals, sub["uv_h1_yoy_pct"])]
+    q_cols = [CORAL if (q > 25 and u < -15) else (TEAL if q < -15 else NAVY) for q, u in zip(qty_vals, uv_vals)]
     ax1.axvline(0, color="#475569", lw=1.0)
     ax1.barh(y, qty_disp, height=0.64, color=q_cols)
-    for i, (qv, qd) in enumerate(zip(qty_vals, qty_disp)):
-        if qv >= 0:
+    for i, (hs_code, qv, qd) in enumerate(zip(sub["hs8"].values, qty_vals, qty_disp)):
+        if hs_code == "87116020":
+            lbl_q = "257x"
+            ax1.text(qd + 6, i, lbl_q, va="center", ha="left", fontsize=9.3, fontweight="bold", color=q_cols[i])
+        elif qv >= 0:
             ax1.text(qd + 6, i, f"{qv:+.0f}%", va="center", ha="left", fontsize=9.3, fontweight="bold", color=q_cols[i])
         else:
             ax1.text(qd - 6, i, f"{qv:+.0f}%", va="center", ha="right", fontsize=9.3, fontweight="bold", color=q_cols[i])
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels(sub["lbl"], fontsize=9.9, color=DARK_TEXT)
-    ax1.set_xlim(-142, 340)
+    ax1.set_yticklabels(sub["lbl"], fontsize=9.8, color=DARK_TEXT)
+    ax1.set_xlim(-142, 335)
     ax1.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
     ax1.tick_params(axis="x", labelsize=9.8)
-    ax1.set_xlabel("Physical Quantity Change, H1 FY27 vs H1 FY26 (%)", fontsize=10.4)
-    ax1.set_title("A. Physical Volume Change (Bars capped at +260%)", loc="left", fontsize=11.2, pad=10)
+    ax1.set_xlabel("Median Monthly Quantity Change, H1'27 vs H1'26 (%)", fontsize=10.0)
+    ax1.set_title("A. Physical Volume Change (Bars capped at +260%)", loc="left", fontsize=10.8, pad=10)
     clean_axes(ax1, "x")
 
-    # Panel B: Unit Value (Landed Price) YoY %
-    uv_vals = sub["uv_h1_yoy_pct"].values
+    # Panel B: Median Monthly Unit Value (Landed Price) YoY %
     uv_cols = [CORAL if u <= -15 else (AMBER if u >= 30 else NAVY) for u in uv_vals]
     ax2.axvline(0, color="#475569", lw=1.0)
     ax2.barh(y, uv_vals, height=0.64, color=uv_cols)
@@ -123,21 +126,21 @@ def fig10_volume_vs_price(decomp: pd.DataFrame) -> None:
     ax2.set_xlim(-98, 255)
     ax2.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
     ax2.tick_params(axis="x", labelsize=9.8)
-    ax2.set_xlabel("Landed Unit-Value Change, H1 FY27 vs H1 FY26 (%)", fontsize=10.4)
-    ax2.set_title("B. Landed Unit-Price Change (USD / Unit)", loc="left", fontsize=11.2, pad=10)
+    ax2.set_xlabel("Median Monthly Price Change, H1'27 vs H1'26 (%)", fontsize=10.0)
+    ax2.set_title("B. Landed Unit-Price Change (Median $/Unit)", loc="left", fontsize=10.8, pad=10)
     clean_axes(ax2, "x")
 
     # Legend above
     handles = [
-        mpatches.Patch(color=CORAL, label="Volume surge + price drop (price-crash signal)"),
-        mpatches.Patch(color=AMBER, label="Price / mix jump (inflation or spec upgrade)"),
-        mpatches.Patch(color=TEAL, label="Policy-driven volume contraction (IMS / ALMM / MIP)"),
+        mpatches.Patch(color=CORAL, label="Volume surge + median price drop"),
+        mpatches.Patch(color=AMBER, label="Price / mix jump (inflation or consignment mix)"),
+        mpatches.Patch(color=TEAL, label="Volume contraction (policy / demand / mix)"),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.892), ncol=3, fontsize=9.0, columnspacing=1.2)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.892), ncol=3, fontsize=8.8, columnspacing=1.1)
 
-    fig.text(0.03, 0.972, "Volume vs. Price at HS8: Memory Chips Tripled in Price, Laptops Fell 31% in Units, EVs & Wafers Crashed", fontsize=12.6, fontweight="bold", color=DARK_TEXT, va="top")
-    fig.text(0.03, 0.925, "HS8 quantity data separates global price/mix inflation (chips, phone modules) from genuine price-crash surges (silicon wafers, EVs, magnets).", fontsize=9.5, color="#475569", va="top")
-    fig.text(0.03, 0.014, "Source: DGCI&S HS8 imports (Value USD + Quantity, China+HK, Apr–Sep 2026 vs Apr–Sep 2025). All lines have 100% uniform units.", fontsize=8.5, color=SLATE, va="bottom")
+    fig.text(0.03, 0.972, "Volume vs. Price at HS8: Memory Chips Tripled in Price, Laptops Fell 32% in Units, E-Scooters & EVs Dropped", fontsize=12.2, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.925, "Monthly medians filter single-month DGCI&S quantity glitches (as seen in wafers, magnets, and embroidery machines).", fontsize=9.5, color="#475569", va="top")
+    fig.text(0.03, 0.014, "Source: DGCI&S HS8 imports (China+HK, Apr–Sep 2026 vs Apr–Sep 2025, uniform units). *Phone parts UV jump reflects Ireland-to-China consignment shift.", fontsize=8.2, color=SLATE, va="bottom")
     fig.subplots_adjust(left=0.255, right=0.975, top=0.775, bottom=0.125, wspace=0.075)
     fig.savefig(FIG_DIR / "10_hs8_volume_vs_price_decomposition.png", dpi=350)
     plt.close(fig)
@@ -161,15 +164,15 @@ def fig11_trade_remedy_price_tests(mip: pd.DataFrame, steel: pd.DataFrame, petro
     ax1.plot(x[:6], apa[:6], "s-", color=CORAL, lw=2.3, ms=5.0, label="6-APA")
     ax1.plot(x[6:], apa[6:], "s-", color=CORAL, lw=2.3, ms=5.0)
 
-    ax1.axhline(25.2, color=NAVY, linestyle="--", lw=1.1, alpha=0.8)
-    ax1.text(6.0, 26.0, "Pen-G MIP (~$25.2)", fontsize=8.0, color=NAVY, fontweight="bold", bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
-    ax1.axhline(38.7, color=CORAL, linestyle="--", lw=1.1, alpha=0.8)
-    ax1.text(0.0, 39.4, "6-APA MIP (~$38.7)", fontsize=8.0, color=CORAL, fontweight="bold")
+    ax1.axhline(23.6, color=NAVY, linestyle="--", lw=1.1, alpha=0.8)
+    ax1.text(2.8, 24.4, "Pen-G MIP (~$23.6)", fontsize=7.8, color=NAVY, fontweight="bold", bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.9))
+    ax1.axhline(36.2, color=CORAL, linestyle="--", lw=1.1, alpha=0.8)
+    ax1.text(0.0, 37.0, "6-APA MIP (~$36.2)", fontsize=7.9, color=CORAL, fontweight="bold")
 
-    ax1.annotate("$25.3\n(Sep 26)", xy=(11, peng[-1]), xytext=(8.2, 31.2), fontsize=8.3, fontweight="bold", color=NAVY,
+    ax1.annotate("$25.3\n(Sep 26)", xy=(11, peng[-1]), xytext=(8.2, 30.8), fontsize=8.3, fontweight="bold", color=NAVY,
                  arrowprops=dict(arrowstyle="->", color=NAVY, lw=1.0))
-    ax1.annotate("EOU/AA exempt\n($23/kg)", xy=(10, apa[-2]), xytext=(6.2, 18.8), fontsize=8.0, color=CORAL,
-                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85),
+    ax1.annotate("Below floor ($23/kg;\nexport-exempt?)", xy=(10, apa[-2]), xytext=(5.9, 11.0), fontsize=7.6, color=CORAL,
+                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.9),
                  arrowprops=dict(arrowstyle="->", color=CORAL, lw=1.0))
 
     ax1.set_xticks(x)
@@ -177,7 +180,7 @@ def fig11_trade_remedy_price_tests(mip: pd.DataFrame, steel: pd.DataFrame, petro
     ax1.tick_params(axis="y", labelsize=9.2)
     ax1.set_ylim(10, 44.8)
     ax1.set_ylabel("China+HK Landed CIF Price (USD / kg)", fontsize=9.8)
-    ax1.set_title("A. Penicillin MIP: Crash & Floor Snap", loc="left", fontsize=10.1, pad=22)
+    ax1.set_title("A. Penicillin MIP: Vol. Fell, Pen-G Hit Floor", loc="left", fontsize=9.8, pad=22)
     ax1.legend(loc="upper left", bbox_to_anchor=(0.0, 1.085), ncol=2, fontsize=8.2, columnspacing=1.0)
     clean_axes(ax1, "y")
 
@@ -255,8 +258,8 @@ def fig11_trade_remedy_price_tests(mip: pd.DataFrame, steel: pd.DataFrame, petro
     ax3.legend(loc="upper left", bbox_to_anchor=(-0.03, 1.085), ncol=3, fontsize=7.9, columnspacing=0.7, handlelength=1.1)
     clean_axes(ax3, "y")
 
-    fig.text(0.03, 0.968, "Forensic HS8 Policy Tests: Penicillin MIP Held, Steel Split Across CIF Floors, Petrochems Cleared at Market Price", fontsize=12.4, fontweight="bold", color=DARK_TEXT, va="top")
-    fig.text(0.03, 0.918, "Black vertical ticks in Panel B mark CBIC's safeguard CIF floors ($675–$964/MT); Panel C refutes below-market dumping claims in styrene & PTA.", fontsize=9.4, color="#475569", va="top")
+    fig.text(0.03, 0.968, "Forensic HS8 Policy Tests: Penicillin Volumes Fell, Steel Split Across CIF Floors, Petrochems Cleared at Market Price", fontsize=11.9, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.918, "Penicillin MIP lines shown at ~Rs 94/$ (H1 FY27); black ticks in Panel B mark CBIC safeguard floors; Panel C shows styrene & PTA at regional prices.", fontsize=9.2, color="#475569", va="top")
     fig.text(0.03, 0.014, "Source: DGCI&S HS8 imports (Value USD + Quantity, Apr–Sep 2025 & Apr–Sep 2026) joined to DGFT Notif. 56/2025-26 & CBIC 02/2025-Customs (SG).", fontsize=8.3, color=SLATE, va="bottom")
     fig.subplots_adjust(left=0.055, right=0.98, top=0.77, bottom=0.145, wspace=0.42)
     fig.savefig(FIG_DIR / "11_hs8_trade_remedy_price_tests.png", dpi=350)
@@ -310,18 +313,30 @@ def fig12_solar_arbitrage(sol: pd.DataFrame, m: pd.DataFrame) -> None:
     clean_axes(ax2, "y")
 
     # Panel C: Silicon Wafers (38180010) — Next upstream bottleneck (98.3% China share)
+    # Use clean dollar values ($M) for bars and monthly median $/kg in H1 FY26/H1 FY27 to filter June 2026 qty glitch
     wf = m[(m["hs8"] == "38180010") & (m["is_china_hk"])]
     periods = ["FY22-23", "FY23-24", "FY24-25", "FY25-26", "H1 FY26", "H1 FY27"]
     tags = ["fy2022_23", "fy2023_24", "fy2024_25", "fy2025_26", "h1_fy2025_26", "h1_fy2026_27"]
-    w_uv = [float(wf[f"{t}_usd"].sum() / wf[f"{t}_qty"].sum()) for t in tags]
-    w_qty_kmt = [float(wf[f"{t}_qty"].sum() / 1e6) for t in tags]  # million kg
+    w_val_m = [float(wf[f"{t}_usd"].sum() / 1e6) for t in tags]
+    m25 = ["2025_04", "2025_05", "2025_06", "2025_07", "2025_08", "2025_09"]
+    m26 = ["2026_04", "2026_05", "2026_06", "2026_07", "2026_08", "2026_09"]
+    med_h1_26 = float(np.median([wf[f"m_{mo}_usd"].sum() / wf[f"m_{mo}_qty"].sum() for mo in m25]))
+    med_h1_27 = float(np.median([wf[f"m_{mo}_usd"].sum() / wf[f"m_{mo}_qty"].sum() for mo in m26]))
+    w_uv = [
+        float(wf["fy2022_23_usd"].sum() / wf["fy2022_23_qty"].sum()),
+        float(wf["fy2023_24_usd"].sum() / wf["fy2023_24_qty"].sum()),
+        float(wf["fy2024_25_usd"].sum() / wf["fy2024_25_qty"].sum()),
+        float(wf["fy2025_26_usd"].sum() / wf["fy2025_26_qty"].sum()),
+        med_h1_26,
+        med_h1_27,
+    ]
 
     x3 = np.arange(len(periods))
-    ax3.bar(x3, w_qty_kmt, width=0.52, color="#93C5FD", label="Volume (M kg)")
+    ax3.bar(x3, w_val_m, width=0.52, color="#93C5FD", label="Imports ($M)")
     ax3_r = ax3.twinx()
     ax3_r.plot(x3, w_uv, "o-", color=CORAL, lw=2.6, ms=6.2, label="Price ($/kg)", zorder=4)
-    for i, (q, u) in enumerate(zip(w_qty_kmt, w_uv)):
-        y_off = 2.6 if i in (0, 1, 4) else 2.2
+    for i, (valm, u) in enumerate(zip(w_val_m, w_uv)):
+        y_off = 2.6 if i in (0, 1) else 2.8
         ax3_r.text(
             i,
             u + y_off,
@@ -339,21 +354,21 @@ def fig12_solar_arbitrage(sol: pd.DataFrame, m: pd.DataFrame) -> None:
     ax3.set_xticklabels(["FY23", "FY24", "FY25", "FY26", "H1'26", "H1'27"], fontsize=8.9, color=DARK_TEXT)
     ax3.tick_params(axis="y", labelsize=9.2)
     ax3_r.tick_params(axis="y", labelsize=9.2)
-    ax3.set_ylabel("Volume Imported (Million kg)", color=NAVY, fontsize=9.8)
+    ax3.set_ylabel("Imports from China+HK (USD Millions)", color=NAVY, fontsize=9.6)
     ax3_r.set_ylabel("Landed Price (USD / kg)", color=CORAL, fontsize=9.8)
-    ax3.set_ylim(0, 52)
+    ax3.set_ylim(0, 480)
     ax3_r.set_ylim(0, 59)
     ax3.spines["top"].set_visible(False)
     ax3_r.spines["top"].set_visible(False)
     ax3.grid(axis="y", linestyle="--", lw=0.6, color=GRID_COL, alpha=0.8)
-    ax3.set_title("C. Silicon Wafers: -78% vs FY24", loc="left", fontsize=9.8, pad=22)
+    ax3.set_title("C. Silicon Wafers: -56% vs FY24", loc="left", fontsize=9.8, pad=22)
     h1, l1 = ax3.get_legend_handles_labels()
     h2, l2 = ax3_r.get_legend_handles_labels()
     ax3.legend(h1 + h2, l1 + l2, loc="upper left", bbox_to_anchor=(0.0, 1.085), ncol=2, fontsize=8.1)
 
-    fig.text(0.03, 0.968, "Solar Supply-Chain Forensics: ASEAN Priced Right Inside India's ADD Wedge as Chinese Wafer Prices Crashed 78%", fontsize=12.1, fontweight="bold", color=DARK_TEXT, va="top")
-    fig.text(0.03, 0.918, "Malaysia's aluminium frame CIF ($4,307/MT) matches China's CIF + $577 ADD ($4,298/MT); upstream silicon wafers fell $29.5 → $6.4/kg (98% China).", fontsize=9.3, color="#475569", va="top")
-    fig.text(0.03, 0.014, "Source: DGCI&S HS8 imports (Value USD + Quantity, FY23–H1 FY27). ADD benchmarks: CBIC 16/2024 (frames) & 11/2025 (solar glass).", fontsize=8.3, color=SLATE, va="bottom")
+    fig.text(0.03, 0.968, "Solar Supply-Chain Forensics: ASEAN Priced Inside India's ADD Wedge as Upstream Wafer Imports Surged", fontsize=12.1, fontweight="bold", color=DARK_TEXT, va="top")
+    fig.text(0.03, 0.918, "Malaysia's aluminium frame CIF ($4,307/MT) matches China CIF + $577 ADD ($4,298/MT); wafer prices fell $29.5 → $12.8/kg (median) since FY24.", fontsize=9.1, color="#475569", va="top")
+    fig.text(0.03, 0.014, "Source: DGCI&S HS8 imports (FY23–H1 FY27). Panel C uses monthly median $/kg in H1 FY26–27 to filter a June 2026 quantity anomaly; ADD: CBIC 16/2024 & 11/2025.", fontsize=8.0, color=SLATE, va="bottom")
     fig.subplots_adjust(left=0.055, right=0.94, top=0.77, bottom=0.145, wspace=0.35)
     fig.savefig(FIG_DIR / "12_hs8_solar_arbitrage_prices.png", dpi=350)
     plt.close(fig)
